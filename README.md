@@ -1,59 +1,39 @@
-# Sproutly
+# Sproutly School Management Web App Documentation
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Welcome to the Sproutly documentation! This documentation serves as a comprehensive guide for users, developers, and contributors to understand and utilize the Sproutly school management web application effectively.
 
-## Development server
+## Overview
 
-To start a local development server, run:
+Sproutly is a school management web application designed to streamline the management of classes, students, and teacher interactions. It provides a user-friendly interface for managing educational data and offers various features to enhance the teaching and learning experience.
 
-```bash
-ng serve
-```
+## Table of Contents
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- [Introduction](docs/introduction.md)
+- [Architecture](docs/architecture.md)
+- [Features](docs/features)
+  - [Classes Management](docs/features/classes-management.md)
+  - [Teacher Dashboard](docs/features/teacher-dashboard.md)
+  - [Statistics Overview](docs/features/stats-overview.md)
+- [API Documentation](docs/api)
+  - [Classes Service](docs/api/classes-service.md)
+  - [Stats Service](docs/api/stats-service.md)
+  - [Authentication](docs/api/authentication.md)
+- [Setup Instructions](docs/setup.md)
+- [Deployment Guidelines](docs/deployment.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [Contributing](CONTRIBUTING.md)
 
-## Code scaffolding
+## Getting Started
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+To get started with Sproutly, please refer to the [Setup Instructions](docs/setup.md) for details on how to set up your development environment.
 
-```bash
-ng generate component component-name
-```
+## Contributing
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+We welcome contributions to Sproutly! Please check the [Contributing Guidelines](CONTRIBUTING.md) for more information on how to get involved.
 
-```bash
-ng generate --help
-```
+## Support
 
-## Building
+If you encounter any issues or have questions, please refer to the [Troubleshooting](docs/troubleshooting.md) section or reach out to the support team.
 
-To build the project run:
+Thank you for using Sproutly! We hope you find this documentation helpful in navigating and utilizing the application.
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
