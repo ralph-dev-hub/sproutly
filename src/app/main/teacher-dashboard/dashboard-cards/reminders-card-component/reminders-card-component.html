@@ -1,0 +1,52 @@
+<div class="panel reminders-panel">
+    <div class="panel-header">
+      <div class="panel-title">
+        <i class="fa-regular fa-note-sticky"></i>
+        <h2>Remiders</h2>
+      </div>
+      <button
+        type="button"
+        class="mini-btn"
+        (click)="showReminderInput = !showReminderInput"
+        aria-label="Add reminder"
+      >
+        <i class="fa-solid fa-plus"></i>
+      </button>
+    </div>
+
+    <div class="reminder-add-box" *ngIf="showReminderInput">
+      <input
+        type="text"
+        [(ngModel)]="newReminderText"
+        (keyup.enter)="addReminder()"
+        placeholder="New reminder..."
+      />
+      <button type="button" class="save-reminder-btn" (click)="addReminder()">Add</button>
+    </div>
+
+    <div class="reminders-list">
+      <div
+        class="reminder-item"
+        *ngFor="let item of reminders"
+        [class.green-border]="item.type === 'check'"
+        [class.gold-border]="item.type === 'info'"
+      >
+        <div class="reminder-left">
+          <i
+            class="fa-regular"
+            [class.fa-circle-check]="item.type === 'check'"
+            [class.fa-circle-info]="item.type === 'info'"
+          ></i>
+          <span>{{ item.text }}</span>
+        </div>
+        <button
+          type="button"
+          class="delete-btn"
+          (click)="deleteReminder(item.id)"
+          aria-label="Delete reminder"
+        >
+          <i class="fa-regular fa-trash-can"></i>
+        </button>
+      </div>
+    </div>
+  </div>

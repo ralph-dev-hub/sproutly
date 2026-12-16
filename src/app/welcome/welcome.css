@@ -1,0 +1,338 @@
+:host {
+    --brand-burgundy: #6e1423;
+    --brand-burgundy-dark: #4f0c18;
+    --brand-burgundy-soft: rgba(110, 20, 35, 0.08);
+  
+    --brand-orange: #f37021;
+    --brand-orange-dark: #d95b10;
+    --brand-orange-soft: rgba(243, 112, 33, 0.12);
+  
+    --brand-blue: #1d4ed8;
+    --brand-blue-dark: #1e3a8a;
+    --brand-blue-soft: rgba(29, 78, 216, 0.1);
+  
+    --surface-bg: #fdfbfc;
+    --text-main: #1f2430;
+    --text-muted: #525b6d;
+  
+    display: block;
+  }
+  
+  /* Override global wrapper & typography */
+  :host ::ng-deep .sproutly-landing .big-wrapper {
+    position: relative;
+    overflow-x: hidden;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(243, 112, 33, 0.09), transparent 38%),
+      radial-gradient(circle at 92% 18%, rgba(29, 78, 216, 0.09), transparent 42%),
+      linear-gradient(180deg, #ffffff 0%, #faf6f7 55%, #f4f7fc 100%) !important;
+    color: var(--text-main) !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .shape {
+    position: absolute;
+    top: -60px;
+    right: -80px;
+    width: 520px;
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  :host ::ng-deep .sproutly-landing section,
+  :host ::ng-deep .sproutly-landing .container {
+    position: relative;
+    z-index: 1;
+  }
+  
+  /* Hero Section */
+  :host ::ng-deep .sproutly-landing .hero-section {
+    padding-top: 2rem !important;
+    padding-bottom: 3rem !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .get-started {
+    height: auto !important;
+    min-height: 440px;
+    display: flex;
+    align-items: center;
+  }
+  
+  :host ::ng-deep .sproutly-landing .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 1rem;
+    margin-bottom: 1.25rem;
+    border-radius: 999px;
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue);
+    font-weight: 600;
+    font-size: 0.875rem;
+    letter-spacing: 0.02em;
+    border: 1px solid rgba(29, 78, 216, 0.18);
+  }
+  
+  :host ::ng-deep .sproutly-landing .big-title h1 {
+    font-size: clamp(2.25rem, 4.2vw, 3.5rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.14 !important;
+    color: var(--brand-burgundy) !important;
+    margin-bottom: 1.25rem !important;
+    letter-spacing: -0.02em;
+  }
+  
+  :host ::ng-deep .sproutly-landing .big-title .accent-orange {
+    color: var(--brand-orange) !important;
+    position: relative;
+    display: inline-block;
+  }
+  
+  :host ::ng-deep .sproutly-landing .hero-content .text {
+    font-size: 1.1rem !important;
+    line-height: 1.75 !important;
+    color: var(--text-muted) !important;
+    max-width: 540px;
+    margin-bottom: 2rem !important;
+  }
+  
+  /* Branded Buttons */
+  :host ::ng-deep .sproutly-landing .btn-sproutly-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.85rem !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, var(--brand-burgundy) 0%, var(--brand-orange) 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    font-size: 1rem !important;
+    border: none !important;
+    box-shadow: 0 10px 24px rgba(110, 20, 35, 0.24) !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .btn-sproutly-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(243, 112, 33, 0.34) !important;
+    filter: brightness(1.04);
+    color: #ffffff !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .btn-sproutly-primary i {
+    font-size: 1.3rem;
+    transition: transform 0.25s ease;
+  }
+  
+  :host ::ng-deep .sproutly-landing .btn-sproutly-primary:hover i {
+    transform: translateX(4px);
+  }
+  
+  :host ::ng-deep .sproutly-landing .btn-sproutly-outline {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.85rem 1.65rem !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+    color: var(--brand-blue) !important;
+    font-weight: 600 !important;
+    font-size: 1rem !important;
+    border: 2px solid rgba(29, 78, 216, 0.25) !important;
+    transition: all 0.25s ease !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .btn-sproutly-outline:hover {
+    background: var(--brand-blue) !important;
+    border-color: var(--brand-blue) !important;
+    color: #ffffff !important;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(29, 78, 216, 0.22) !important;
+  }
+  
+  /* Hero Image */
+  :host ::ng-deep .sproutly-landing .hero-image-frame {
+    position: relative;
+    border-radius: 24px;
+    padding: 12px;
+    background: linear-gradient(135deg, rgba(110, 20, 35, 0.14), rgba(243, 112, 33, 0.14), rgba(29, 78, 216, 0.14));
+    box-shadow: 0 22px 48px rgba(31, 36, 48, 0.12);
+    animation: floatHero 6s ease-in-out infinite;
+  }
+  
+  :host ::ng-deep .sproutly-landing .hero-image-frame .person {
+    width: 100%;
+    border-radius: 18px !important;
+    display: block;
+    object-fit: cover;
+  }
+  
+  @keyframes floatHero {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  
+  /* Section Headings */
+  :host ::ng-deep .sproutly-landing .section-eyebrow {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--brand-orange);
+    margin-bottom: 0.45rem;
+  }
+  
+  :host ::ng-deep .sproutly-landing .section-heading h2 {
+    font-size: clamp(1.65rem, 3vw, 2.35rem) !important;
+    font-weight: 800 !important;
+    color: var(--brand-burgundy) !important;
+  }
+  
+  /* Feature Cards */
+  :host ::ng-deep .sproutly-landing .feature-card {
+    border-radius: 20px !important;
+    background: #ffffff !important;
+    box-shadow: 0 12px 32px rgba(24, 32, 56, 0.07) !important;
+    border-top: 4px solid transparent !important;
+    transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 42px rgba(24, 32, 56, 0.13) !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .card-burgundy {
+    border-top-color: var(--brand-burgundy) !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .card-orange {
+    border-top-color: var(--brand-orange) !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .card-blue {
+    border-top-color: var(--brand-blue) !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .feature-card h3 {
+    font-weight: 700 !important;
+    color: var(--brand-burgundy) !important;
+  }
+  
+  :host ::ng-deep .sproutly-landing .feature-card p {
+    color: var(--text-muted) !important;
+    line-height: 1.72 !important;
+    font-size: 0.97rem !important;
+  }
+  
+  /* Branded Icon Badges */
+  :host ::ng-deep .sproutly-landing .icon-badge {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    transition: transform 0.3s ease;
+  }
+  
+  :host ::ng-deep .sproutly-landing .feature-card:hover .icon-badge {
+    transform: scale(1.08) rotate(-3deg);
+  }
+  
+  :host ::ng-deep .sproutly-landing .badge-burgundy {
+    background: var(--brand-burgundy-soft);
+    color: var(--brand-burgundy);
+  }
+  
+  :host ::ng-deep .sproutly-landing .badge-orange {
+    background: var(--brand-orange-soft);
+    color: var(--brand-orange);
+  }
+  
+  :host ::ng-deep .sproutly-landing .badge-blue {
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue);
+  }
+  
+  /* Divider */
+  :host ::ng-deep .sproutly-landing .brand-divider {
+    border: 0;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--brand-burgundy),
+      var(--brand-orange),
+      var(--brand-blue),
+      transparent
+    );
+    opacity: 0.35;
+  }
+  
+  /* Carousel */
+  :host ::ng-deep .sproutly-landing .sproutly-carousel {
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 20px 46px rgba(31, 36, 48, 0.14);
+    border: 4px solid #ffffff;
+  }
+  
+  :host ::ng-deep .sproutly-landing .sproutly-carousel .carousel-item img {
+    height: 460px;
+    object-fit: cover;
+  }
+  
+  :host ::ng-deep .sproutly-landing .sproutly-carousel .carousel-control-prev-icon,
+  :host ::ng-deep .sproutly-landing .sproutly-carousel .carousel-control-next-icon {
+    background-color: var(--brand-burgundy);
+    border-radius: 50%;
+    padding: 1.35rem;
+    background-size: 55% 55%;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  }
+  
+  :host ::ng-deep .sproutly-landing .sproutly-carousel .carousel-indicators [data-bs-target] {
+    background-color: var(--brand-orange);
+    height: 5px;
+    border-radius: 4px;
+  }
+  
+  /* Responsive Adjustments */
+  @media (max-width: 991.98px) {
+    :host ::ng-deep .sproutly-landing .get-started {
+      min-height: auto;
+      text-align: center;
+    }
+  
+    :host ::ng-deep .sproutly-landing .hero-content .text {
+      margin-left: auto;
+      margin-right: auto;
+    }
+  
+    :host ::ng-deep .sproutly-landing .cta {
+      justify-content: center;
+    }
+  
+    :host ::ng-deep .sproutly-landing .sproutly-carousel .carousel-item img {
+      height: 340px;
+    }
+  }
+  
+  @media (max-width: 575.98px) {
+    :host ::ng-deep .sproutly-landing .sproutly-carousel .carousel-item img {
+      height: 240px;
+    }
+  
+    :host ::ng-deep .sproutly-landing .btn-sproutly-primary,
+    :host ::ng-deep .sproutly-landing .btn-sproutly-outline {
+      width: 100%;
+      justify-content: center;
+    }
+  }

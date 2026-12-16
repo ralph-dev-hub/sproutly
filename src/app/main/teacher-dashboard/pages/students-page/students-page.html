@@ -1,0 +1,549 @@
+<div class="students-page">
+  <h1 class="page-heading">Students</h1>
+
+  <div class="students-card">
+    <div class="students-tabs-html-only">
+      <!-- Pure HTML radio controls for tab switching -->
+      <input
+        type="radio"
+        id="tab-add"
+        name="students-tab-group"
+        class="tab-radio"
+        [checked]="activeTab === 'add'"
+        (change)="setTab('add')"
+      />
+      <input
+        type="radio"
+        id="tab-show"
+        name="students-tab-group"
+        class="tab-radio"
+        [checked]="activeTab === 'show'"
+        (change)="setTab('show')"
+      />
+      <input
+        type="radio"
+        id="tab-feedback"
+        name="students-tab-group"
+        class="tab-radio"
+        [checked]="activeTab === 'feedback'"
+        (change)="setTab('feedback')"
+      />
+
+      <!-- Top Tabs -->
+      <div class="top-tabs" role="tablist" aria-label="Students sections">
+        <label
+          for="tab-add"
+          role="tab"
+          class="tab-label"
+          [class.active]="activeTab === 'add'"
+          (click)="setTab('add')"
+        >
+          Add Students
+        </label>
+        <label
+          for="tab-show"
+          role="tab"
+          class="tab-label"
+          [class.active]="activeTab === 'show'"
+          (click)="setTab('show')"
+        >
+          Show Students
+        </label>
+        <label
+          for="tab-feedback"
+          role="tab"
+          class="tab-label"
+          [class.active]="activeTab === 'feedback'"
+          (click)="setTab('feedback')"
+        >
+          Feedback
+        </label>
+      </div>
+
+      <!-- Section Header Bar -->
+      <div class="section-bar">
+        <div class="section-title">
+          <i class="fa-regular fa-newspaper"></i>
+          <h2>Students</h2>
+          <span class="filter-chip" *ngIf="selectedClassFilter !== 'ALL'">
+            {{ selectedClassFilter }}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="filter-icon-btn"
+          (click)="cycleClassFilter()"
+          [title]="'Filter class: ' + selectedClassFilter"
+          aria-label="Filter by class"
+        >
+          <i class="fa-solid fa-bars-staggered"></i>
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Status Banner -->
+      <div
+        class="status-banner"
+        *ngIf="statusMessage"
+        [class.success]="statusType === 'success'"
+        [class.error]="statusType === 'error'"
+      >
+        {{ statusMessage }}
+      </div>
+
+      <div class="tab-panels">
+        <!-- TAB 1: ADD STUDENTS -->
+        <section class="tab-content panel-add" *ngIf="activeTab === 'add'">
+          <div class="action-cards-row" *ngIf="addSubMode === 'menu'">
+            <button type="button" class="action-tile tile-burgundy" (click)="openAddStudentForm()">
+              <span class="tile-icon add-icon">
+                <i class="fa-solid fa-user-plus"></i>
+              </span>
+              <span class="tile-label">
+                Add<br />Student
+              </span>
+            </button>
+
+            <button type="button" class="action-tile tile-blue" (click)="openImportForm()">
+              <span class="tile-icon import-icon">
+                <i class="fa-solid fa-file-arrow-up"></i>
+              </span>
+              <span class="tile-label">
+                Bulk Upload
+              </span>
+            </button>
+
+            <button type="button" class="action-tile tile-orange" (click)="openRemoveStudentForm()">
+              <span class="tile-icon remove-icon">
+                <i class="fa-solid fa-user-minus"></i>
+              </span>
+              <span class="tile-label">
+                Remove<br />Student
+              </span>
+            </button>
+          </div>
+
+          <!-- IMPORT PDF / WORD FORM -->
+          <form class="sub-form" *ngIf="addSubMode === 'import-form'" (ngSubmit)="uploadAndImportStudents()">
+            <div class="sub-form-header">
+              <h3>Import Students from PDF / Word (.docx)</h3>
+              <button type="button" class="link-back" (click)="backToMenu()">← Back</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field field-full">
+                <label for="stuDocFile">Select Document (.pdf or .docx) *</label>
+                <input
+                  id="stuDocFile"
+                  type="file"
+                  accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  (change)="onFileSelected($event)"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="impClass">Class *</label>
+                <select
+                  id="impClass"
+                  name="impClass"
+                  [(ngModel)]="importMeta.class"
+                  (ngModelChange)="onImportClassChange()"
+                  required
+                >
+                  <option value="" disabled>
+                    {{ isLoadingClasses ? 'Loading classes...' : '-- Select class --' }}
+                  </option>
+                  <option *ngFor="let cls of classOptions" [value]="cls">
+                    {{ cls }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="impSection">Section</label>
+                <select id="impSection" name="impSection" [(ngModel)]="importMeta.section">
+                  <option value="">
+                    {{ getImportSections().length > 0 ? '-- Select section --' : 'None / General' }}
+                  </option>
+                  <option *ngFor="let sec of getImportSections()" [value]="sec">
+                    {{ sec }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="impPrefix">ID Prefix</label>
+                <input
+                  id="impPrefix"
+                  type="text"
+                  name="impPrefix"
+                  [(ngModel)]="importMeta.idPrefix"
+                  placeholder="e.g. STU"
+                />
+              </div>
+
+              <div class="field">
+                <label for="impRegDate">Registration Date</label>
+                <input
+                  id="impRegDate"
+                  type="date"
+                  name="impRegDate"
+                  [(ngModel)]="importMeta.reg_date"
+                />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" (click)="backToMenu()">Cancel</button>
+              <button type="submit" class="btn-primary" [disabled]="isImporting">
+                {{ isImporting ? 'Extracting & Saving...' : 'Extract & Save Students' }}
+              </button>
+            </div>
+          </form>
+
+          <!-- MANUAL ADD STUDENT FORM -->
+          <form class="sub-form" *ngIf="addSubMode === 'add-form'" (ngSubmit)="addStudent()">
+            <div class="sub-form-header">
+              <h3>Register New Student</h3>
+              <button type="button" class="link-back" (click)="backToMenu()">← Back</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="stuId">Student ID *</label>
+                <input
+                  id="stuId"
+                  type="text"
+                  name="stuId"
+                  [(ngModel)]="newStudent.id"
+                  placeholder="e.g. STU-003"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="stuFname">First Name *</label>
+                <input
+                  id="stuFname"
+                  type="text"
+                  name="stuFname"
+                  [(ngModel)]="newStudent.fname"
+                  placeholder="e.g. Tatenda"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="stuLname">Last Name *</label>
+                <input
+                  id="stuLname"
+                  type="text"
+                  name="stuLname"
+                  [(ngModel)]="newStudent.lname"
+                  placeholder="e.g. Ncube"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="stuGender">Gender *</label>
+                <select id="stuGender" name="stuGender" [(ngModel)]="newStudent.gender" required>
+                  <option value="" disabled>Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="stuClass">Class *</label>
+                <select
+                  id="stuClass"
+                  name="stuClass"
+                  [(ngModel)]="newStudent.class"
+                  (ngModelChange)="onAddClassChange()"
+                  required
+                >
+                  <option value="" disabled>
+                    {{ isLoadingClasses ? 'Loading classes...' : '-- Select class --' }}
+                  </option>
+                  <option *ngFor="let cls of classOptions" [value]="cls">
+                    {{ cls }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="stuSection">Section *</label>
+                <select id="stuSection" name="stuSection" [(ngModel)]="newStudent.section" required>
+                  <option value="" disabled>
+                    {{ getAddStudentSections().length > 0 ? '-- Select section --' : 'No sections for class' }}
+                  </option>
+                  <option *ngFor="let sec of getAddStudentSections()" [value]="sec">
+                    {{ sec }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="stuDob">Date of Birth *</label>
+                <input id="stuDob" type="date" name="stuDob" [(ngModel)]="newStudent.dob" required />
+              </div>
+
+              <div class="field">
+                <label for="stuRegDate">Registration Date *</label>
+                <input
+                  id="stuRegDate"
+                  type="date"
+                  name="stuRegDate"
+                  [(ngModel)]="newStudent.reg_date"
+                  required
+                />
+              </div>
+
+              <div class="field field-full">
+                <label for="stuAddress">Address *</label>
+                <input
+                  id="stuAddress"
+                  type="text"
+                  name="stuAddress"
+                  [(ngModel)]="newStudent.address"
+                  placeholder="e.g. 14 Fife Street, Bulawayo"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" (click)="backToMenu()">Cancel</button>
+              <button type="submit" class="btn-primary">Save Student</button>
+            </div>
+          </form>
+
+          <!-- REMOVE STUDENT FORM -->
+          <form class="sub-form" *ngIf="addSubMode === 'remove-form'" (ngSubmit)="removeStudentById()">
+            <div class="sub-form-header">
+              <h3>Remove Student</h3>
+              <button type="button" class="link-back" (click)="backToMenu()">← Back</button>
+            </div>
+
+            <div class="field">
+              <label for="removeSelect">Select Student</label>
+              <select id="removeSelect" name="removeSelect" [(ngModel)]="removeTargetId" required>
+                <option value="" disabled>-- Choose a student --</option>
+                <option *ngFor="let s of students" [value]="s.id">
+                  {{ s.id }} — {{ s.fname }} {{ s.lname }} ({{ s.class }}{{ s.section ? ' · ' + s.section : '' }})
+                </option>
+              </select>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn-secondary" (click)="backToMenu()">Cancel</button>
+              <button type="submit" class="btn-danger" [disabled]="!removeTargetId">Remove Student</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- TAB 2: SHOW STUDENTS -->
+        <section class="tab-content panel-show list-section" *ngIf="activeTab === 'show'">
+          <div class="toolbar">
+            <input
+              type="text"
+              name="searchTerm"
+              [(ngModel)]="searchTerm"
+              (ngModelChange)="onSearchChange()"
+              placeholder="Search by name, ID, class, section, or address..."
+              class="search-input"
+            />
+
+            <select
+              name="filterClass"
+              [(ngModel)]="selectedClassName"
+              (ngModelChange)="onFilterClassChange()"
+              class="filter-select"
+              aria-label="Filter by class"
+            >
+              <option value="All">All Classes</option>
+              <option *ngFor="let cls of filterClassOptions" [value]="cls">{{ cls }}</option>
+            </select>
+
+            <select
+              name="filterSection"
+              [(ngModel)]="selectedSectionName"
+              (ngModelChange)="applyStudentFilters()"
+              class="filter-select"
+              aria-label="Filter by section"
+            >
+              <option value="All">All Sections</option>
+              <option *ngFor="let sec of filterSectionOptions" [value]="sec">{{ sec }}</option>
+            </select>
+
+            <button
+              type="button"
+              class="btn-secondary"
+              *ngIf="hasActiveStudentFilters"
+              (click)="resetStudentFilters()"
+            >
+              Reset
+            </button>
+
+            <span class="count-badge">{{ filteredStudents.length }} student(s)</span>
+          </div>
+
+          <p *ngIf="isLoadingStudents" class="status-text">Loading students...</p>
+
+          <div class="table-wrap" *ngIf="!isLoadingStudents && filteredStudents.length > 0; else emptyStudents">
+            <table class="students-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Gender</th>
+                  <th>Class / Section</th>
+                  <th>DOB</th>
+                  <th>Address</th>
+                  <th>View Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let student of pagedStudents">
+                  <td><strong>{{ student.id }}</strong></td>
+                  <td>{{ student.fname }} {{ student.lname }}</td>
+                  <td>{{ student.gender || '—' }}</td>
+                  <td>
+                    <span class="class-tag">
+                      {{
+                        student.gradeClass
+                          || (student.class + (student.section ? ' · ' + student.section : ''))
+                          || student.class_id
+                          || student.classId
+                          || 'Unassigned'
+                      }}
+                    </span>
+                  </td>
+                  <td>{{ student.dob || '—' }}</td>
+                  <td>{{ student.address || '—' }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="row-view-btn"
+                      (click)="viewStudent(student.id)"
+                      [title]="'View ' + student.fname + ' ' + student.lname"
+                      [attr.aria-label]="'View student details for ' + student.fname + ' ' + student.lname"
+                    >
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Pagination Bar -->
+            <div class="pagination-bar" *ngIf="totalPages > 1">
+              <span class="pagination-info">
+                Showing {{ (currentPage - 1) * pageSize + 1 }}–{{
+                  Math.min(currentPage * pageSize, filteredStudents.length)
+                }}
+                of {{ filteredStudents.length }}
+              </span>
+
+              <div class="pagination-controls">
+                <button
+                  type="button"
+                  class="page-btn"
+                  [disabled]="currentPage <= 1"
+                  (click)="setPage(currentPage - 1)"
+                >
+                  Prev
+                </button>
+                <button
+                  type="button"
+                  class="page-btn"
+                  *ngFor="let page of pageNumbers"
+                  [class.active]="page === currentPage"
+                  (click)="setPage(page)"
+                >
+                  {{ page }}
+                </button>
+                <button
+                  type="button"
+                  class="page-btn"
+                  [disabled]="currentPage >= totalPages"
+                  (click)="setPage(currentPage + 1)"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #emptyStudents>
+            <p class="empty-state" *ngIf="!isLoadingStudents">No students match the current filter.</p>
+          </ng-template>
+        </section>
+
+        <!-- TAB 3: FEEDBACK -->
+        <section class="tab-content panel-feedback feedback-section" *ngIf="activeTab === 'feedback'">
+          <form class="feedback-form" (ngSubmit)="addFeedback()">
+            <div class="form-grid">
+              <div class="field">
+                <label for="fbStudent">Student (Receiver)</label>
+                <select id="fbStudent" name="fbStudent" [(ngModel)]="feedbackForm.studentId" required>
+                  <option value="" disabled>-- Choose a student --</option>
+                  <option *ngFor="let s of students" [value]="s.id">
+                    {{ s.fname }} {{ s.lname }} ({{ s.id }})
+                  </option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="fbSender">Sender ID</label>
+                <input
+                  id="fbSender"
+                  type="text"
+                  name="fbSender"
+                  [(ngModel)]="feedbackForm.senderId"
+                  placeholder="e.g. TCH-01"
+                />
+              </div>
+
+              <div class="field field-full">
+                <label for="fbComment">Feedback Message</label>
+                <textarea
+                  id="fbComment"
+                  name="fbComment"
+                  rows="3"
+                  [(ngModel)]="feedbackForm.comment"
+                  placeholder="Write feedback or progress notes for this student..."
+                  required
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Submit Feedback</button>
+            </div>
+          </form>
+
+          <p *ngIf="isLoadingFeedback" class="status-text">Loading feedback...</p>
+
+          <div class="feedback-list" *ngIf="!isLoadingFeedback && feedbackList.length > 0">
+            <div class="feedback-item" *ngFor="let fb of feedbackList">
+              <div class="feedback-meta">
+                <strong>{{ fb.studentName }} ({{ fb.receiver_id || fb.studentId }})</strong>
+                <span class="category-pill" *ngIf="fb.sender_id">From: {{ fb.sender_id }}</span>
+                <span class="fb-date">{{ fb.date }}</span>
+              </div>
+              <p class="fb-comment">{{ fb.comment || fb.msg }}</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="divider bottom-divider"></div>
+  </div>
+</div>

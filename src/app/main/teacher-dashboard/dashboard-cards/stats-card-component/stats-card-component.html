@@ -1,0 +1,41 @@
+<section class="stats-grid" aria-label="Overview statistics">
+  <a routerLink="/main/classes" class="stat-card card-blue">
+    <div class="stat-icon blue">
+      <i class="fa-solid fa-chalkboard-user"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">{{ stats.classes }}</span>
+      <span class="stat-label">My Classes</span>
+    </div>
+  </a>
+
+  <a routerLink="/main/students" class="stat-card card-orange">
+    <div class="stat-icon amber">
+      <i class="fa-solid fa-user-group"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">{{ stats.students }}</span>
+      <span class="stat-label">Students</span>
+    </div>
+  </a>
+
+  <a routerLink="/main/notes" class="stat-card card-burgundy">
+    <div class="stat-icon green">
+      <i class="fa-solid fa-book-open"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">{{ stats.notes }}</span>
+      <span class="stat-label">Notes</span>
+    </div>
+  </a>
+
+  <a routerLink="/main/notice-board" class="stat-card card-accent-mix">
+    <div class="stat-icon rose">
+      <i class="fa-solid fa-bookmark"></i>
+    </div>
+    <div class="stat-info">
+      <span class="stat-value">{{ stats.notices }}</span>
+      <span class="stat-label">Notices</span>
+    </div>
+  </a>
+</section>

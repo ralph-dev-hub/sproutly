@@ -1,0 +1,466 @@
+<div class="attendance-page">
+  <h1 class="page-heading">Attendance</h1>
+
+  <div class="attendance-card">
+    <div class="attendance-tabs-html-only">
+      <!-- Pure HTML radio controls for tab switching -->
+      <input
+        type="radio"
+        id="att-tab-take"
+        name="attendance-tab-group"
+        class="tab-radio"
+        [checked]="activeTab === 'take'"
+        (change)="selectTab('take')"
+      />
+      <input
+        type="radio"
+        id="att-tab-show"
+        name="attendance-tab-group"
+        class="tab-radio"
+        [checked]="activeTab === 'show'"
+        (change)="selectTab('show')"
+      />
+
+      <!-- Top Tabs -->
+      <div class="top-tabs" role="tablist" aria-label="Attendance sections">
+        <label
+          for="att-tab-take"
+          role="tab"
+          class="tab-label"
+          [class.active]="activeTab === 'take'"
+          (click)="selectTab('take')"
+        >
+          Take Attendance
+        </label>
+        <label
+          for="att-tab-show"
+          role="tab"
+          class="tab-label"
+          [class.active]="activeTab === 'show'"
+          (click)="selectTab('show')"
+        >
+          Show Attendance
+        </label>
+      </div>
+
+      <!-- Status Banner -->
+      <div
+        class="status-banner"
+        *ngIf="statusMessage"
+        [class.success]="statusType === 'success'"
+        [class.error]="statusType === 'error'"
+      >
+        {{ statusMessage }}
+      </div>
+
+      <div class="tab-panels">
+        <!-- =====================================
+             TAB 1: TAKE ATTENDANCE
+             ===================================== -->
+        <section class="tab-content panel-take">
+          <div class="section-bar">
+            <div class="section-title">
+              <i class="fa-regular fa-newspaper"></i>
+              <h2>Take Attendance</h2>
+            </div>
+
+            <button
+              type="button"
+              class="filter-icon-btn"
+              (click)="cycleTakeStatusFilter()"
+              [title]="'Status filter: ' + takeStatusFilter"
+              aria-label="Filter student list"
+            >
+              <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+          </div>
+
+          <div class="divider"></div>
+
+          <form class="filter-form" (ngSubmit)="findTakeStudents()">
+            <div class="filter-row">
+              <label for="takeClassSelect">Class</label>
+              <select
+                id="takeClassSelect"
+                name="takeClass"
+                [(ngModel)]="takeClass"
+                (ngModelChange)="onTakeClassChange()"
+                class="filter-select"
+              >
+                <option *ngFor="let cls of classes" [value]="cls">{{ cls }}</option>
+              </select>
+            </div>
+
+            <div class="filter-row">
+              <label for="takeSectionSelect">Section</label>
+              <select
+                id="takeSectionSelect"
+                name="takeSection"
+                [(ngModel)]="takeSection"
+                class="filter-select"
+              >
+                <option value="" *ngIf="takeSections.length === 0">General / All</option>
+                <option *ngFor="let sec of takeSections" [value]="sec">{{ sec }}</option>
+              </select>
+            </div>
+
+            <div class="filter-row">
+              <label for="takeDateInput">Date</label>
+              <input
+                id="takeDateInput"
+                type="date"
+                name="takeDate"
+                [(ngModel)]="takeDate"
+                class="filter-date"
+              />
+            </div>
+
+            <div class="filter-submit-row">
+              <button type="submit" class="btn-find" [disabled]="isLoadingTake">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>{{ isLoadingTake ? 'Loading...' : 'Find' }}</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="divider section-gap"></div>
+
+          <!-- Student List Section -->
+          <div class="section-bar">
+            <div class="section-title">
+              <i class="fa-regular fa-newspaper"></i>
+              <h2>Student List</h2>
+              <span class="filter-badge" *ngIf="takeStatusFilter !== 'ALL'">
+                {{ takeStatusFilter }}
+              </span>
+              <span class="filter-badge" *ngIf="takeStudents.length > 0">
+                Present: {{ presentCount }} / {{ takeStudents.length }} (Absent: {{ absentCount }})
+              </span>
+            </div>
+
+            <div class="section-actions">
+              <button
+                type="button"
+                class="btn-find"
+                *ngIf="takeStudents.length > 0"
+                (click)="selectAllPresent()"
+              >
+                <i class="fa-solid fa-check-double"></i>
+                <span>Select All</span>
+              </button>
+
+              <button
+                type="button"
+                class="btn-save"
+                *ngIf="takeStudents.length > 0"
+                [disabled]="isSaving"
+                (click)="saveAttendance()"
+              >
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>{{ isSaving ? 'Saving...' : 'Save Attendance' }}</span>
+              </button>
+
+              <button
+                type="button"
+                class="filter-icon-btn"
+                (click)="cycleTakeStatusFilter()"
+                aria-label="Toggle status filter"
+              >
+                <i class="fa-solid fa-bars-staggered"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="table-wrap" *ngIf="takeStudentList.length > 0; else emptyTakeList">
+            <table class="attendance-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Roll No.</th>
+                  <th>Name</th>
+                  <th>Total Days</th>
+                  <th>Present</th>
+                  <th>Rate</th>
+                  <th>
+                    <label class="header-checkbox">
+                      <input
+                        type="checkbox"
+                        [checked]="allSelectedPresent"
+                        (change)="toggleAllPresent($any($event.target).checked)"
+                      />
+                      <span>is_present</span>
+                    </label>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let student of pagedTakeStudents; let i = index">
+                  <td>{{ (takePage - 1) * pageSize + i + 1 }}</td>
+                  <td>{{ student.rollNo }}</td>
+                  <td class="name-cell">{{ student.name }}</td>
+                  <td>{{ student.totalDays }}</td>
+                  <td>{{ student.presentDays }}</td>
+                  <td>
+                    <span class="pct-pill">{{ getAttendancePercentage(student) }}</span>
+                  </td>
+                  <td class="attendance-actions">
+                    <input
+                      type="checkbox"
+                      class="att-checkbox"
+                      [id]="'present_' + student.id"
+                      [name]="'present_' + student.id"
+                      [ngModel]="student.is_present"
+                      (ngModelChange)="onStudentPresentChange(student.id, $event)"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Pagination Bar (Take Attendance) -->
+            <div class="pagination-bar" *ngIf="takeTotalPages > 1">
+              <span class="pagination-info">
+                Showing {{ (takePage - 1) * pageSize + 1 }}–{{
+                  Math.min(takePage * pageSize, takeStudentList.length)
+                }}
+                of {{ takeStudentList.length }}
+              </span>
+
+              <div class="pagination-controls">
+                <button
+                  type="button"
+                  class="page-btn"
+                  [disabled]="takePage <= 1"
+                  (click)="setTakePage(takePage - 1)"
+                >
+                  Prev
+                </button>
+                <button
+                  type="button"
+                  class="page-btn"
+                  *ngFor="let p of takePageNumbers"
+                  [class.active]="p === takePage"
+                  (click)="setTakePage(p)"
+                >
+                  {{ p }}
+                </button>
+                <button
+                  type="button"
+                  class="page-btn"
+                  [disabled]="takePage >= takeTotalPages"
+                  (click)="setTakePage(takePage + 1)"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #emptyTakeList>
+            <p class="empty-state">
+              {{
+                isLoadingTake
+                  ? 'Loading students...'
+                  : 'No students found for ' +
+                    takeClass +
+                    (takeSection ? ' — ' + takeSection : '') +
+                    '. Select filters and click Find.'
+              }}
+            </p>
+          </ng-template>
+        </section>
+
+        <!-- =====================================
+             TAB 2: SHOW ATTENDANCE
+             ===================================== -->
+        <section class="tab-content panel-show">
+          <div class="section-bar">
+            <div class="section-title">
+              <i class="fa-regular fa-newspaper"></i>
+              <h2>Information</h2>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <form class="filter-form" (ngSubmit)="findAttendanceSheet()">
+            <div class="filter-row">
+              <label for="showClassSelect">Class</label>
+              <select
+                id="showClassSelect"
+                name="showClass"
+                [(ngModel)]="showClass"
+                (ngModelChange)="onShowClassChange()"
+                class="filter-select"
+              >
+                <option *ngFor="let cls of classes" [value]="cls">{{ cls }}</option>
+              </select>
+            </div>
+
+            <div class="filter-row">
+              <label for="showSectionSelect">Section</label>
+              <select
+                id="showSectionSelect"
+                name="showSection"
+                [(ngModel)]="showSection"
+                class="filter-select"
+              >
+                <option value="" *ngIf="showSections.length === 0">General / All</option>
+                <option *ngFor="let sec of showSections" [value]="sec">{{ sec }}</option>
+              </select>
+            </div>
+
+            <div class="filter-row">
+              <label for="showDateInput">As Of Date</label>
+              <input
+                id="showDateInput"
+                type="date"
+                name="showDate"
+                [(ngModel)]="showDate"
+                class="filter-date"
+              />
+            </div>
+
+            <div class="filter-row">
+              <label for="termDaysInput">Term Expected Days</label>
+              <input
+                id="termDaysInput"
+                type="number"
+                min="1"
+                name="termExpectedDays"
+                [(ngModel)]="termExpectedDays"
+                class="filter-date"
+              />
+            </div>
+
+            <div class="filter-submit-row">
+              <button type="submit" class="btn-find" [disabled]="isLoadingShow">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>{{ isLoadingShow ? 'Loading...' : 'Find' }}</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="divider section-gap"></div>
+
+          <!-- Attendance Sheet Matrix Section -->
+          <div class="section-bar">
+            <div class="section-title">
+              <i class="fa-regular fa-newspaper"></i>
+              <h2>Attendance Sheet (Last 5 Days · Term Target: {{ termExpectedDays }})</h2>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="table-wrap" *ngIf="sheetStudents.length > 0; else emptyShowList">
+            <table class="attendance-table sheet-matrix-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Roll No.</th>
+                  <th>Name</th>
+                  <th>Present</th>
+                  <th>Absent</th>
+                  <th>Term ({{ termExpectedDays }})</th>
+                  <th>Last 5 Days</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let student of pagedSheetStudents; let i = index">
+                  <td>{{ (sheetPage - 1) * pageSize + i + 1 }}</td>
+                  <td>{{ student.rollNo }}</td>
+                  <td class="name-cell">{{ student.name }}</td>
+                  <td>{{ student.presentDays }}</td>
+                  <td>{{ student.absentDays }}</td>
+                  <td>
+                    <span class="pct-pill">{{ getTermAttendanceSummary(student) }}</span>
+                  </td>
+                  <td>
+                    <div class="last5-strip">
+                      <span
+                        *ngFor="let day of student.last5Days"
+                        class="day-tile"
+                        [class.tile-present]="
+                          day.status === 'Present' || day.code === 'P' || day.code === '✔'
+                        "
+                        [class.tile-absent]="
+                          day.status === 'Absent' || day.code === 'A' || day.code === '✘'
+                        "
+                        [class.tile-unmarked]="
+                          day.status === 'Unmarked' || day.code === 'U' || day.code === '—'
+                        "
+                        [title]="day.date + ': ' + day.label"
+                      >
+                        {{
+                          day.status === 'Present' || day.code === 'P' || day.code === '✔'
+                            ? '✔'
+                            : day.status === 'Absent' || day.code === 'A' || day.code === '✘'
+                              ? '✘'
+                              : '—'
+                        }}
+                      </span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Pagination Bar (Show Attendance Sheet) -->
+            <div class="pagination-bar" *ngIf="sheetTotalPages > 1">
+              <span class="pagination-info">
+                Showing {{ (sheetPage - 1) * pageSize + 1 }}–{{
+                  Math.min(sheetPage * pageSize, sheetStudents.length)
+                }}
+                of {{ sheetStudents.length }}
+              </span>
+
+              <div class="pagination-controls">
+                <button
+                  type="button"
+                  class="page-btn"
+                  [disabled]="sheetPage <= 1"
+                  (click)="setSheetPage(sheetPage - 1)"
+                >
+                  Prev
+                </button>
+                <button
+                  type="button"
+                  class="page-btn"
+                  *ngFor="let p of sheetPageNumbers"
+                  [class.active]="p === sheetPage"
+                  (click)="setSheetPage(p)"
+                >
+                  {{ p }}
+                </button>
+                <button
+                  type="button"
+                  class="page-btn"
+                  [disabled]="sheetPage >= sheetTotalPages"
+                  (click)="setSheetPage(sheetPage + 1)"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #emptyShowList>
+            <p class="empty-state">
+              {{
+                isLoadingShow
+                  ? 'Loading attendance sheet...'
+                  : 'No students found for ' +
+                    showClass +
+                    (showSection ? ' — ' + showSection : '') +
+                    '.'
+              }}
+            </p>
+          </ng-template>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

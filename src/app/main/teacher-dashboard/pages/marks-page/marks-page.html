@@ -1,0 +1,337 @@
+<div class="marks-page">
+    <h1 class="page-heading">Marks</h1>
+  
+    <div class="marks-card">
+      <div class="marks-tabs-html-only">
+        <!-- Pure HTML/CSS Tab Radios -->
+        <input
+          type="radio"
+          id="marks-tab-upload"
+          name="marks-tab-group"
+          class="tab-radio"
+          checked
+        />
+        <input
+          type="radio"
+          id="marks-tab-view"
+          name="marks-tab-group"
+          class="tab-radio"
+        />
+  
+        <!-- Top Tabs -->
+        <div class="top-tabs" role="tablist" aria-label="Marks sections">
+          <label for="marks-tab-upload" role="tab" class="tab-label">Upload Marks</label>
+          <label for="marks-tab-view" role="tab" class="tab-label">View Marks</label>
+        </div>
+  
+        <!-- Status Banner -->
+        <div
+          class="status-banner"
+          *ngIf="statusMessage"
+          [class.success]="statusType === 'success'"
+          [class.error]="statusType === 'error'"
+        >
+          {{ statusMessage }}
+        </div>
+  
+        <div class="tab-panels">
+          <!-- =====================================
+               TAB 1: UPLOAD MARKS
+               ===================================== -->
+          <section class="tab-content panel-upload">
+            <div class="section-bar">
+              <div class="section-title">
+                <i class="fa-regular fa-newspaper"></i>
+                <h2>Upload Marks</h2>
+              </div>
+  
+              <button
+                type="button"
+                class="filter-icon-btn"
+                (click)="toggleExamFilter()"
+                title="Toggle filter"
+                aria-label="Toggle marks filter"
+              >
+                <i class="fa-solid fa-bars-staggered"></i>
+              </button>
+            </div>
+  
+            <div class="divider"></div>
+  
+            <!-- Centered Upload Marks Tile -->
+            <div class="upload-tile-wrap" *ngIf="!showUploadForm">
+              <button
+                type="button"
+                class="upload-tile"
+                (click)="openUploadForm()"
+              >
+                <span class="upload-tile-icon" aria-hidden="true">
+                  <i class="fa-solid fa-upload"></i>
+                </span>
+                <span class="upload-tile-label">
+                  Upload<br />Marks
+                </span>
+              </button>
+            </div>
+  
+            <!-- Upload Marks Form -->
+            <form class="upload-marks-form" *ngIf="showUploadForm" (ngSubmit)="saveMarks()">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="upClass">Class</label>
+                  <select id="upClass" name="upClass" [(ngModel)]="uploadDraft.className">
+                    <option *ngFor="let cls of classes" [value]="cls">{{ cls }}</option>
+                  </select>
+                </div>
+  
+                <div class="field">
+                  <label for="upSection">Section</label>
+                  <select id="upSection" name="upSection" [(ngModel)]="uploadDraft.section">
+                    <option *ngFor="let sec of sections" [value]="sec">{{ sec }}</option>
+                  </select>
+                </div>
+  
+                <div class="field">
+                  <label for="upSession">Session</label>
+                  <select id="upSession" name="upSession" [(ngModel)]="uploadDraft.session">
+                    <option *ngFor="let ses of sessions" [value]="ses">{{ ses }}</option>
+                  </select>
+                </div>
+  
+                <div class="field">
+                  <label for="upExam">Exam Name</label>
+                  <input
+                    id="upExam"
+                    type="text"
+                    name="upExam"
+                    [(ngModel)]="uploadDraft.examName"
+                    placeholder="End of Term Exam"
+                  />
+                </div>
+  
+                <div class="field">
+                  <label for="upRoll">Roll No.</label>
+                  <input
+                    id="upRoll"
+                    type="text"
+                    name="upRoll"
+                    [(ngModel)]="uploadDraft.rollNo"
+                    placeholder="101"
+                  />
+                </div>
+  
+                <div class="field">
+                  <label for="upStudent">Student Name *</label>
+                  <input
+                    id="upStudent"
+                    type="text"
+                    name="upStudent"
+                    [(ngModel)]="uploadDraft.studentName"
+                    placeholder="e.g. Thabo Moyo"
+                    required
+                  />
+                </div>
+  
+                <div class="field">
+                  <label for="upSubject">Subject *</label>
+                  <input
+                    id="upSubject"
+                    type="text"
+                    name="upSubject"
+                    [(ngModel)]="uploadDraft.subject"
+                    placeholder="e.g. Physics"
+                    required
+                  />
+                </div>
+  
+                <div class="field">
+                  <label for="upScore">Marks Obtained *</label>
+                  <input
+                    id="upScore"
+                    type="number"
+                    name="upScore"
+                    [(ngModel)]="uploadDraft.marksObtained"
+                    min="0"
+                    required
+                  />
+                </div>
+  
+                <div class="field">
+                  <label for="upMax">Max Marks</label>
+                  <input
+                    id="upMax"
+                    type="number"
+                    name="upMax"
+                    [(ngModel)]="uploadDraft.maxMarks"
+                    min="1"
+                  />
+                </div>
+  
+                <div class="field">
+                  <label for="marksCsvInput">Marks Sheet File (Optional)</label>
+                  <div class="file-row">
+                    <label for="marksCsvInput" class="choose-file-btn">Choose File</label>
+                    <input
+                      id="marksCsvInput"
+                      type="file"
+                      class="hidden-file-input"
+                      (change)="onMarksFileSelected($event)"
+                    />
+                    <span class="file-name-label">
+                      {{ uploadDraft.fileName || 'No file chosen' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+  
+              <div class="form-actions">
+                <button type="button" class="btn-cancel" (click)="closeUploadForm()">Cancel</button>
+                <button type="submit" class="btn-save">Save Marks</button>
+              </div>
+            </form>
+  
+            <div class="divider bottom-rule"></div>
+          </section>
+  
+          <!-- =====================================
+               TAB 2: VIEW MARKS
+               ===================================== -->
+          <section class="tab-content panel-view">
+            <div class="section-bar">
+              <div class="section-title">
+                <i class="fa-regular fa-newspaper"></i>
+                <h2>Information</h2>
+              </div>
+            </div>
+  
+            <div class="divider"></div>
+  
+            <form class="filter-form" (ngSubmit)="findMarks()">
+              <div class="filter-row">
+                <label for="viewClassSelect">Class</label>
+                <select
+                  id="viewClassSelect"
+                  name="viewClass"
+                  [(ngModel)]="viewClass"
+                  class="filter-select"
+                >
+                  <option *ngFor="let cls of classes" [value]="cls">{{ cls }}</option>
+                </select>
+              </div>
+  
+              <div class="filter-row">
+                <label for="viewSectionSelect">Section</label>
+                <select
+                  id="viewSectionSelect"
+                  name="viewSection"
+                  [(ngModel)]="viewSection"
+                  class="filter-select"
+                >
+                  <option *ngFor="let sec of sections" [value]="sec">{{ sec }}</option>
+                </select>
+              </div>
+  
+              <div class="filter-row">
+                <label for="viewSessionSelect">Session</label>
+                <select
+                  id="viewSessionSelect"
+                  name="viewSession"
+                  [(ngModel)]="viewSession"
+                  class="filter-select"
+                >
+                  <option *ngFor="let ses of sessions" [value]="ses">{{ ses }}</option>
+                </select>
+              </div>
+  
+              <div class="filter-submit-row">
+                <button type="submit" class="btn-find">
+                  <i class="fa-solid fa-magnifying-glass"></i>
+                  <span>Find</span>
+                </button>
+              </div>
+            </form>
+  
+            <div class="divider section-gap"></div>
+  
+            <!-- Exams Section -->
+            <div class="section-bar">
+              <div class="section-title">
+                <i class="fa-regular fa-newspaper"></i>
+                <h2>Exams</h2>
+              </div>
+  
+              <button
+                type="button"
+                class="filter-icon-btn"
+                (click)="toggleExamFilter()"
+                title="Search exams or students"
+                aria-label="Search exams"
+              >
+                <i class="fa-solid fa-bars-staggered"></i>
+              </button>
+            </div>
+  
+            <div class="divider"></div>
+  
+            <div class="search-bar-inline" *ngIf="showExamFilterInput">
+              <input
+                type="text"
+                name="examSearchFilter"
+                [(ngModel)]="examSearchFilter"
+                placeholder="Filter by exam, student, or subject..."
+                class="search-input"
+              />
+            </div>
+  
+            <div class="table-wrap" *ngIf="filteredMarks.length > 0; else noMarksData">
+              <table class="marks-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Roll No.</th>
+                    <th>Student</th>
+                    <th>Subject</th>
+                    <th>Exam</th>
+                    <th>Marks</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of filteredMarks; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ row.rollNo }}</td>
+                    <td class="student-cell">{{ row.studentName }}</td>
+                    <td>{{ row.subject }}</td>
+                    <td>{{ row.examName }}</td>
+                    <td>
+                      <span class="score-pill">{{ row.marksObtained }} / {{ row.maxMarks }}</span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        class="delete-btn"
+                        (click)="deleteMark(row.id)"
+                        title="Delete mark record"
+                        aria-label="Delete mark record"
+                      >
+                        <i class="fa-regular fa-trash-can"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+  
+            <ng-template #noMarksData>
+              <div class="no-data-state">
+                <div class="no-data-icon-box" aria-hidden="true">
+                  <i class="fa-solid fa-database"></i>
+                </div>
+                <p class="no-data-label">No Data</p>
+              </div>
+            </ng-template>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>

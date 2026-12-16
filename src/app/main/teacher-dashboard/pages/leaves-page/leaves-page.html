@@ -1,0 +1,173 @@
+<div class="leaves-page">
+    <h1 class="page-heading">Leaves</h1>
+  
+    <!-- Status Banner -->
+    <div
+      class="status-banner"
+      *ngIf="statusMessage"
+      [class.success]="statusType === 'success'"
+      [class.error]="statusType === 'error'"
+    >
+      {{ statusMessage }}
+    </div>
+  
+    <div class="leaves-layout">
+      <!-- Left Card: New Leave -->
+      <section class="panel-card new-leave-card" aria-label="New Leave">
+        <h2 class="card-title">New Leave</h2>
+  
+        <form class="leave-form" (ngSubmit)="submitLeave()">
+          <div class="field-group">
+            <label for="leaveTypeSelect">Leave Type</label>
+            <select
+              id="leaveTypeSelect"
+              name="leaveType"
+              [(ngModel)]="newLeave.leaveType"
+              class="control-select"
+              [class.placeholder-selected]="!newLeave.leaveType"
+            >
+              <option value="" disabled>--select--</option>
+              <option *ngFor="let type of leaveTypes" [value]="type">{{ type }}</option>
+            </select>
+          </div>
+  
+          <div class="field-group">
+            <label for="leaveDescriptionInput">Leave Description</label>
+            <textarea
+              id="leaveDescriptionInput"
+              name="description"
+              rows="4"
+              [(ngModel)]="newLeave.description"
+              class="control-textarea"
+            ></textarea>
+          </div>
+  
+          <div class="field-group">
+            <label for="leaveStartDate">Start Date</label>
+            <input
+              id="leaveStartDate"
+              type="date"
+              name="startDate"
+              [(ngModel)]="newLeave.startDate"
+              class="control-date"
+            />
+          </div>
+  
+          <div class="field-group">
+            <label for="leaveEndDate">End Date</label>
+            <input
+              id="leaveEndDate"
+              type="date"
+              name="endDate"
+              [(ngModel)]="newLeave.endDate"
+              class="control-date"
+            />
+          </div>
+  
+          <div class="submit-row">
+            <button type="submit" class="btn-submit">SUBMIT</button>
+          </div>
+        </form>
+      </section>
+  
+      <!-- Right Card: Leaves Accordion List -->
+      <section class="panel-card leaves-list-card" aria-label="Leaves History">
+        <div class="list-card-header">
+          <i class="fa-solid fa-hourglass-half"></i>
+          <h2>Leaves</h2>
+        </div>
+  
+        <div class="leave-accordion-list" *ngIf="paginatedLeaves.length > 0; else emptyLeaves">
+          <div
+            class="leave-entry"
+            *ngFor="let item of paginatedLeaves"
+            [class.is-expanded]="expandedId === item.id"
+          >
+            <div class="leave-entry-header">
+              <button
+                type="button"
+                class="leave-entry-summary"
+                [attr.aria-expanded]="expandedId === item.id"
+                (click)="toggleExpand(item.id)"
+              >
+                <span class="entry-type">{{ item.leaveType }}</span>
+                <span class="entry-date">{{ item.submittedDate }}</span>
+              </button>
+  
+              <button
+                type="button"
+                class="toggle-arrow-btn"
+                [attr.aria-expanded]="expandedId === item.id"
+                [title]="expandedId === item.id ? 'Minimize' : 'Expand'"
+                [attr.aria-label]="expandedId === item.id ? 'Minimize leave details' : 'Expand leave details'"
+                (click)="toggleExpand(item.id); $event.stopPropagation()"
+              >
+                <i
+                  class="fa-solid entry-chevron"
+                  [class.fa-chevron-up]="expandedId === item.id"
+                  [class.fa-chevron-down]="expandedId !== item.id"
+                ></i>
+              </button>
+            </div>
+  
+            <div class="leave-entry-body" *ngIf="expandedId === item.id">
+              <div class="detail-row">
+                <span class="detail-label">STATUS –</span>
+                <span class="detail-value">{{ item.status }}</span>
+              </div>
+  
+              <div class="detail-block">
+                <span class="detail-label">DESCRIPTION –</span>
+                <p class="detail-text">{{ item.description }}</p>
+              </div>
+  
+              <div class="detail-block">
+                <span class="detail-label">DATE RANGE –</span>
+                <p class="detail-text">{{ item.dateRangeLabel }}</p>
+              </div>
+  
+              <div class="detail-block">
+                <span class="detail-label">ACTION –</span>
+                <div class="action-row">
+                  <button
+                    type="button"
+                    class="trash-btn"
+                    (click)="deleteLeave(item.id, $event)"
+                    title="Delete leave request"
+                    aria-label="Delete leave request"
+                  >
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+  
+        <ng-template #emptyLeaves>
+          <p class="empty-leaves-text">No leave requests found.</p>
+        </ng-template>
+  
+        <!-- Bottom-right Pagination Bar: prev | 1 | next -->
+        <div class="pagination-bar" aria-label="Leaves pagination">
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="currentPage <= 1"
+            (click)="prevPage()"
+          >
+            prev
+          </button>
+          <span class="page-current">{{ currentPage }}</span>
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="currentPage >= totalPages"
+            (click)="nextPage()"
+          >
+            next
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>

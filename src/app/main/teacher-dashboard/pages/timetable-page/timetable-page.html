@@ -1,0 +1,201 @@
+<div class="timetable-page">
+    <h1 class="page-heading">Time Table</h1>
+  
+    <div class="timetable-card">
+      <div class="timetable-nav-html-only">
+        <!-- Pure HTML/CSS Day Radios -->
+        <input type="radio" id="tt-day-mon" name="tt-day-group" class="day-radio" checked />
+        <input type="radio" id="tt-day-tue" name="tt-day-group" class="day-radio" />
+        <input type="radio" id="tt-day-wed" name="tt-day-group" class="day-radio" />
+        <input type="radio" id="tt-day-thu" name="tt-day-group" class="day-radio" />
+        <input type="radio" id="tt-day-fri" name="tt-day-group" class="day-radio" />
+  
+        <!-- Top Section Header -->
+        <div class="section-bar">
+          <div class="section-title">
+            <i class="fa-regular fa-newspaper"></i>
+            <h2>Time Table</h2>
+          </div>
+  
+          <button
+            type="button"
+            class="add-period-btn"
+            (click)="toggleAddPeriod()"
+            title="Add period to current day"
+            aria-label="Add period"
+          >
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+  
+        <div class="divider"></div>
+  
+        <!-- Class & Section Filter Form -->
+        <form class="filter-form" (ngSubmit)="findTimetable()">
+          <div class="filter-row">
+            <label for="ttClassSelect">Class</label>
+            <select
+              id="ttClassSelect"
+              name="selectedClass"
+              [(ngModel)]="selectedClass"
+              class="filter-select"
+            >
+              <option *ngFor="let cls of classes" [value]="cls">{{ cls }}</option>
+            </select>
+          </div>
+  
+          <div class="filter-row">
+            <label for="ttSectionSelect">Section</label>
+            <select
+              id="ttSectionSelect"
+              name="selectedSection"
+              [(ngModel)]="selectedSection"
+              class="filter-select"
+            >
+              <option *ngFor="let sec of sections" [value]="sec">{{ sec }}</option>
+            </select>
+          </div>
+  
+          <div class="filter-submit-row">
+            <button type="submit" class="btn-find">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Find</span>
+            </button>
+          </div>
+        </form>
+  
+        <div class="divider section-gap"></div>
+  
+        <!-- Status Banner -->
+        <div
+          class="status-banner"
+          *ngIf="statusMessage"
+          [class.success]="statusType === 'success'"
+          [class.error]="statusType === 'error'"
+        >
+          {{ statusMessage }}
+        </div>
+  
+        <!-- Optional Add Period Form -->
+        <form class="add-period-form" *ngIf="showAddPeriod" (ngSubmit)="addPeriod()">
+          <div class="period-inputs">
+            <div class="field">
+              <label for="periodStartInput">Period start</label>
+              <input
+                id="periodStartInput"
+                type="text"
+                name="periodStart"
+                [(ngModel)]="newPeriod.periodStart"
+                placeholder="08:00"
+              />
+            </div>
+  
+            <div class="field">
+              <label for="periodEndInput">Period end</label>
+              <input
+                id="periodEndInput"
+                type="text"
+                name="periodEnd"
+                [(ngModel)]="newPeriod.periodEnd"
+                placeholder="08:40"
+              />
+            </div>
+  
+            <div class="field field-wide">
+              <label for="periodSubjectInput">Subject</label>
+              <input
+                id="periodSubjectInput"
+                type="text"
+                name="subject"
+                [(ngModel)]="newPeriod.subject"
+                placeholder="e.g. Pure Mathematics"
+              />
+            </div>
+          </div>
+  
+          <div class="period-form-actions">
+            <button type="button" class="btn-cancel" (click)="toggleAddPeriod()">Cancel</button>
+            <button type="submit" class="btn-save-period">Add Period</button>
+          </div>
+        </form>
+  
+        <!-- Class Heading -->
+        <h2 class="class-heading">Class {{ activeClass }} {{ activeSection }}</h2>
+  
+        <!-- Day Switcher Bar: prev | <DAY> | next -->
+        <div class="day-switcher" role="group" aria-label="Day navigation">
+          <div class="nav-slot prev-slot">
+            <label for="tt-day-fri" class="day-nav-label prev-mon">prev</label>
+            <label for="tt-day-mon" class="day-nav-label prev-tue">prev</label>
+            <label for="tt-day-tue" class="day-nav-label prev-wed">prev</label>
+            <label for="tt-day-wed" class="day-nav-label prev-thu">prev</label>
+            <label for="tt-day-thu" class="day-nav-label prev-fri">prev</label>
+          </div>
+  
+          <div class="day-active-pill">
+            <span class="day-label-text lbl-mon">MONDAY</span>
+            <span class="day-label-text lbl-tue">TUESDAY</span>
+            <span class="day-label-text lbl-wed">WEDNESDAY</span>
+            <span class="day-label-text lbl-thu">THURSDAY</span>
+            <span class="day-label-text lbl-fri">FRIDAY</span>
+          </div>
+  
+          <div class="nav-slot next-slot">
+            <label for="tt-day-tue" class="day-nav-label next-mon">next</label>
+            <label for="tt-day-wed" class="day-nav-label next-tue">next</label>
+            <label for="tt-day-thu" class="day-nav-label next-wed">next</label>
+            <label for="tt-day-fri" class="day-nav-label next-thu">next</label>
+            <label for="tt-day-mon" class="day-nav-label next-fri">next</label>
+          </div>
+        </div>
+  
+        <!-- Day Panels Driven by CSS :checked -->
+        <div class="day-panels">
+          <ng-container *ngFor="let dayItem of [
+            { key: 'MONDAY', cls: 'panel-mon' },
+            { key: 'TUESDAY', cls: 'panel-tue' },
+            { key: 'WEDNESDAY', cls: 'panel-wed' },
+            { key: 'THURSDAY', cls: 'panel-thu' },
+            { key: 'FRIDAY', cls: 'panel-fri' }
+          ]">
+            <div class="day-panel" [ngClass]="dayItem.cls">
+              <div class="table-wrap">
+                <table class="timetable-grid">
+                  <thead>
+                    <tr>
+                      <th>Period start</th>
+                      <th>Period end</th>
+                      <th>Subject</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let period of getPeriodsForDay(dayItem.key)">
+                      <td>{{ period.periodStart }}</td>
+                      <td>{{ period.periodEnd }}</td>
+                      <td class="subject-cell">
+                        <span>{{ period.subject }}</span>
+                        <button
+                          type="button"
+                          class="delete-period-btn"
+                          (click)="removePeriodForDay(dayItem.key, period.id)"
+                          title="Remove period"
+                          aria-label="Remove period"
+                        >
+                          <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr *ngIf="getPeriodsForDay(dayItem.key).length === 0">
+                      <td colspan="3" class="empty-row">
+                        No periods scheduled for {{ activeClass }} {{ activeSection }} on {{ dayItem.key }}.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>

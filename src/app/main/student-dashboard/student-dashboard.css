@@ -1,0 +1,442 @@
+:host {
+    display: block;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f9f8fc 0%, #f6f7fb 55%, #f8f7fc 100%);
+    color: #1f2937;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  
+  .erp-shell {
+    min-height: 100vh;
+    padding: 16px 28px 40px;
+  }
+  
+  /* Top Header */
+  .erp-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 4px 8px 18px;
+  }
+  
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 120px;
+  }
+  
+  .brand-logo {
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+  
+  .brand-name {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #111827;
+    letter-spacing: -0.02em;
+  }
+  
+  .top-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 42px;
+  }
+  
+  .nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #1f2937;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: color 0.15s ease;
+  }
+  
+  .nav-item:hover {
+    color: #4f46e5;
+  }
+  
+  .ico {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+  
+  .key-dots {
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    font-size: 0.85rem;
+  }
+  
+  /* Theme Pill Toggle */
+  .theme-switch {
+    display: inline-flex;
+    align-items: center;
+    background-color: #eef0f6;
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  
+  .theme-btn {
+    border: none;
+    background: transparent;
+    border-radius: 999px;
+    width: 28px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  
+  .theme-btn.active {
+    background-color: #8b7cf6;
+    color: #ffffff;
+  }
+  
+  /* Main 3-Column Grid */
+  .erp-body {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) 330px;
+    gap: 28px;
+    align-items: start;
+    margin-top: 8px;
+  }
+  
+  /* Left Rail */
+  .left-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 4px;
+  }
+  
+  .avatar-ring {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: #e5e7eb;
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: #f9fafb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .avatar-inner svg {
+    width: 24px;
+    height: 24px;
+  }
+  
+  .rail-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #e5e7eb;
+    margin: 18px 0 16px;
+  }
+  
+  .lang-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #eceef2;
+    border: 1px solid #e2e5ec;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: #1f2937;
+    cursor: pointer;
+  }
+  
+  .flag-badge {
+    font-size: 1rem;
+    line-height: 1;
+  }
+  
+  .rail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 24px;
+    width: 108px;
+  }
+  
+  .lavender-btn {
+    width: 100%;
+    background-color: #ddd2fc;
+    color: #111827;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  
+  .lavender-btn:hover {
+    background-color: #cec0fa;
+  }
+  
+  /* Center Column */
+  .center-main {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    max-width: 780px;
+  }
+  
+  .section-heading {
+    margin: 0 0 16px;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #2d3748;
+    letter-spacing: -0.015em;
+  }
+  
+  .chart-card {
+    background-color: #ffffff;
+    border-radius: 22px;
+    padding: 26px 32px 34px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
+    min-height: 410px;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .chart-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #111827;
+    margin-left: 72px;
+    margin-bottom: 6px;
+  }
+  
+  .pie-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .pie-svg {
+    width: 260px;
+    height: 260px;
+    overflow: visible;
+  }
+  
+  /* Syllabus */
+  .syllabus-block .section-heading {
+    margin-bottom: 10px;
+  }
+  
+  .syllabus-empty {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 0.9rem;
+    color: #6b7280;
+  }
+  
+  /* Monthly Attendance Search Bar */
+  .search-pill-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 670px;
+  }
+  
+  .search-watermark-ico {
+    position: absolute;
+    left: 18px;
+    width: 28px;
+    height: 28px;
+    color: #9ca3af;
+    pointer-events: none;
+  }
+  
+  .search-pill-input {
+    width: 100%;
+    height: 48px;
+    padding: 0 22px 0 56px;
+    border-radius: 999px;
+    border: 1px solid #d1d5db;
+    background-color: #f9fafc;
+    font-size: 0.95rem;
+    color: #1f2937;
+    outline: none;
+  }
+  
+  .search-pill-input::placeholder {
+    color: #6b7280;
+  }
+  
+  .search-pill-input:focus {
+    border-color: #8b7cf6;
+    background-color: #ffffff;
+  }
+  
+  /* Right Column */
+  .right-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+  }
+  
+  .notice-card {
+    background-color: #ffffff;
+    border-radius: 26px;
+    padding: 24px 24px 28px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  
+  .notice-entry {
+    border-bottom: 1px solid #9ca3af;
+    padding-bottom: 14px;
+  }
+  
+  .notice-entry:last-child {
+    padding-bottom: 12px;
+  }
+  
+  .notice-title {
+    margin: 0 0 4px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #111827;
+  }
+  
+  .notice-body {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
+    line-height: 1.38;
+    color: #6b7280;
+  }
+  
+  .download-trigger {
+    display: flex;
+    justify-content: center;
+    color: #1e293b;
+    margin: 6px 0 10px;
+  }
+  
+  .download-trigger svg {
+    width: 22px;
+    height: 22px;
+  }
+  
+  .view-notice-link {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: #ef4444;
+    margin-bottom: 4px;
+  }
+  
+  .view-notice-link.muted {
+    color: #4b5563;
+  }
+  
+  .notice-date {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #111827;
+  }
+  
+  /* Feedbacks Card */
+  .feedback-card {
+    background-color: #ffffff;
+    border-radius: 18px;
+    padding: 18px 22px 14px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.05);
+  }
+  
+  .feedback-header-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  
+  .chat-bubble-ico {
+    font-size: 0.95rem;
+  }
+  
+  .feedback-text {
+    font-size: 0.9rem;
+    color: #1f2937;
+  }
+  
+  .feedback-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: #374151;
+  }
+  
+  /* Responsive */
+  @media (max-width: 1120px) {
+    .erp-body {
+      grid-template-columns: 130px minmax(0, 1fr);
+    }
+  
+    .right-rail {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    .erp-shell {
+      padding: 12px 16px 32px;
+    }
+  
+    .erp-topbar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  
+    .top-links {
+      gap: 16px;
+      justify-content: flex-start;
+    }
+  
+    .erp-body,
+    .right-rail {
+      grid-template-columns: 1fr;
+    }
+  
+    .chart-title {
+      margin-left: 0;
+    }
+  }

@@ -1,0 +1,681 @@
+<section class="class-details-page">
+  <div class="page-header">
+    <button type="button" class="btn-back" (click)="goBack()">
+      &larr; Back to Classes
+    </button>
+
+    <button
+      *ngIf="classId"
+      type="button"
+      class="btn-refresh"
+      (click)="reload()"
+      [disabled]="isLoading"
+    >
+      Refresh
+    </button>
+  </div>
+
+  <div *ngIf="isLoading" class="state-card">
+    Loading class details...
+  </div>
+
+  <div *ngIf="!isLoading && errorMessage" class="state-card state-error">
+    <p>{{ errorMessage }}</p>
+    <button type="button" class="btn-back" (click)="goBack()">Return to Classes</button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !errorMessage && classItem as item">
+    <div class="details-hero">
+      <div>
+        <span class="badge">{{ item.status }}</span>
+        <h1>{{ item.name }}</h1>
+        <p class="subtitle">
+          {{ item.level }} &middot; Code: <strong>{{ item.code }}</strong>
+        </p>
+      </div>
+      <div class="id-chip">
+        <span>Class ID</span>
+        <code>{{ item.class_id || item.id }}</code>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card accent-blue">
+        <span class="stat-label">Class</span>
+        <strong class="stat-value">{{ item.className }}</strong>
+      </div>
+
+      <div class="stat-card accent-orange">
+        <span class="stat-label">Section / Stream</span>
+        <strong class="stat-value">{{ item.section || '—' }}</strong>
+      </div>
+
+      <div class="stat-card accent-burgundy">
+        <span class="stat-label">Capacity</span>
+        <strong class="stat-value">{{ item.capacity }}</strong>
+      </div>
+
+      <div class="stat-card accent-blue">
+        <span class="stat-label">Active Students / Occupancy</span>
+        <strong class="stat-value">{{ students.length }} ({{ occupancyPercent }}%)</strong>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs: Main Class / Class Discussions -->
+    <div class="class-tabs" role="tablist" aria-label="Class sections">
+      <button
+        type="button"
+        role="tab"
+        class="class-tab-btn"
+        [class.is-active]="activeTab === 'main'"
+        [attr.aria-selected]="activeTab === 'main'"
+        (click)="selectTab('main')"
+      >
+        Main Class
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        class="class-tab-btn"
+        [class.is-active]="activeTab === 'discussions'"
+        [attr.aria-selected]="activeTab === 'discussions'"
+        (click)="selectTab('discussions')"
+      >
+        Class Discussions
+        <span class="tab-count">{{ discussionPosts.length }}</span>
+      </button>
+    </div>
+
+    <!-- TAB 1: MAIN CLASS -->
+    <ng-container *ngIf="activeTab === 'main'">
+      <!-- Foldable: Schedule & Room -->
+      <div class="info-card">
+        <button
+          type="button"
+          class="fold-header"
+          (click)="toggleSection('schedule')"
+          [attr.aria-expanded]="scheduleOpen"
+        >
+          <span class="fold-title">Schedule &amp; Room</span>
+          <span class="fold-chevron" [class.is-collapsed]="!scheduleOpen">&#9662;</span>
+        </button>
+
+        <div *ngIf="scheduleOpen" class="fold-body">
+          <p><strong>Room / Block:</strong> {{ item.room }}</p>
+          <p><strong>Schedule:</strong> {{ item.scheduleSummary }}</p>
+        </div>
+      </div>
+
+      <!-- Foldable: Assigned Subjects -->
+      <div class="info-card">
+        <div class="fold-header-bar">
+          <button
+            type="button"
+            class="fold-header"
+            (click)="toggleSection('subjects')"
+            [attr.aria-expanded]="subjectsOpen"
+          >
+            <span class="section-heading">
+              <span class="fold-title">Assigned Subjects</span>
+              <span class="count-pill">{{ subjects.length }}</span>
+            </span>
+            <span class="fold-chevron" [class.is-collapsed]="!subjectsOpen">&#9662;</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-add-subject"
+            (click)="openAddSubjectForm($event)"
+          >
+            + Add Subject
+          </button>
+        </div>
+
+        <div *ngIf="subjectsOpen" class="fold-body">
+          <form
+            *ngIf="isAddSubjectOpen"
+            class="add-subject-form"
+            (ngSubmit)="assignSubjectToClass()"
+          >
+            <div class="add-subject-fields">
+              <input
+                type="text"
+                class="subject-input"
+                [(ngModel)]="newSubjectName"
+                name="subjectName"
+                placeholder="Subject name (e.g. Mathematics)"
+                [disabled]="isSavingSubject"
+                required
+              />
+              <input
+                type="text"
+                class="subject-input subject-id-input"
+                [(ngModel)]="newSubjectId"
+                name="subjectId"
+                placeholder="Subject ID (optional, auto-generated)"
+                [disabled]="isSavingSubject"
+              />
+              <button
+                type="submit"
+                class="btn-save-subject"
+                [disabled]="isSavingSubject || !newSubjectName.trim()"
+              >
+                {{ isSavingSubject ? 'Assigning...' : 'Assign' }}
+              </button>
+              <button
+                type="button"
+                class="btn-cancel-subject"
+                (click)="cancelAddSubject()"
+                [disabled]="isSavingSubject"
+              >
+                Cancel
+              </button>
+            </div>
+            <p *ngIf="subjectError" class="inline-error">{{ subjectError }}</p>
+          </form>
+
+          <div *ngIf="subjects.length === 0" class="empty-note">
+            No subjects are assigned to this class yet.
+          </div>
+
+          <table *ngIf="subjects.length > 0" class="data-table">
+            <thead>
+              <tr>
+                <th>Subject ID</th>
+                <th>Subject Name</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let subj of subjects">
+                <td><code>{{ subj.subject_id }}</code></td>
+                <td>{{ subj.subject_name }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Foldable: Active Students -->
+      <div class="info-card">
+        <div class="fold-header-bar">
+          <button
+            type="button"
+            class="fold-header"
+            (click)="toggleSection('students')"
+            [attr.aria-expanded]="studentsOpen"
+          >
+            <span class="section-heading">
+              <span class="fold-title">Active Students</span>
+              <span class="count-pill">{{ students.length }}</span>
+            </span>
+            <span class="fold-chevron" [class.is-collapsed]="!studentsOpen">&#9662;</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-add-student"
+            (click)="openAddStudentForm($event)"
+          >
+            + Add Student
+          </button>
+        </div>
+
+        <div *ngIf="studentsOpen" class="fold-body">
+          <!-- Inline Add Student Form -->
+          <form
+            *ngIf="isAddStudentOpen"
+            class="add-student-form"
+            (ngSubmit)="createAndEnrollStudent()"
+          >
+            <div class="add-student-grid">
+              <input
+                type="text"
+                class="student-input"
+                [(ngModel)]="newStudent.id"
+                name="studentId"
+                placeholder="Student ID (e.g. STU-025)"
+                [disabled]="isSavingStudent"
+                required
+              />
+              <input
+                type="text"
+                class="student-input"
+                [(ngModel)]="newStudent.fname"
+                name="studentFname"
+                placeholder="First name"
+                [disabled]="isSavingStudent"
+                required
+              />
+              <input
+                type="text"
+                class="student-input"
+                [(ngModel)]="newStudent.lname"
+                name="studentLname"
+                placeholder="Last name"
+                [disabled]="isSavingStudent"
+              />
+              <select
+                class="student-input"
+                [(ngModel)]="newStudent.gender"
+                name="studentGender"
+                [disabled]="isSavingStudent"
+              >
+                <option value="">Gender (optional)</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Other">Other</option>
+              </select>
+              <input
+                type="date"
+                class="student-input"
+                [(ngModel)]="newStudent.dob"
+                name="studentDob"
+                title="Date of birth"
+                [disabled]="isSavingStudent"
+              />
+              <input
+                type="text"
+                class="student-input"
+                [(ngModel)]="newStudent.address"
+                name="studentAddress"
+                placeholder="Address (optional)"
+                [disabled]="isSavingStudent"
+              />
+            </div>
+
+            <div class="add-student-actions">
+              <span class="student-hint">
+                Creates a student login account with default password <code>password123</code>.
+              </span>
+              <div class="action-btn-group">
+                <button
+                  type="submit"
+                  class="btn-save-student"
+                  [disabled]="isSavingStudent || !newStudent.id.trim() || !newStudent.fname.trim()"
+                >
+                  {{ isSavingStudent ? 'Saving...' : 'Save Student' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-cancel-subject"
+                  (click)="cancelAddStudent()"
+                  [disabled]="isSavingStudent"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+
+            <p *ngIf="studentError" class="inline-error">{{ studentError }}</p>
+          </form>
+
+          <!-- Student Search Bar -->
+          <div class="student-toolbar" *ngIf="students.length > 0">
+            <div class="search-input-wrap">
+              <input
+                type="text"
+                class="student-search-input"
+                [ngModel]="studentSearchQuery"
+                name="studentSearch"
+                (ngModelChange)="onStudentSearchChange($event)"
+                placeholder="Search by ID, name, gender, or status..."
+                aria-label="Search students in class"
+              />
+              <button
+                *ngIf="studentSearchQuery"
+                type="button"
+                class="btn-clear-search"
+                (click)="clearStudentSearch()"
+                aria-label="Clear student search"
+              >
+                &times;
+              </button>
+            </div>
+            <span class="search-result-count" *ngIf="studentSearchQuery.trim()">
+              {{ totalFilteredStudents }} of {{ students.length }} shown
+            </span>
+          </div>
+
+          <div *ngIf="students.length === 0" class="empty-note">
+            No active students are enrolled in this class yet.
+          </div>
+
+          <div *ngIf="students.length > 0 && totalFilteredStudents === 0" class="empty-note">
+            No students match "<strong>{{ studentSearchQuery.trim() }}</strong>".
+          </div>
+
+          <ng-container *ngIf="totalFilteredStudents > 0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Student Name</th>
+                  <th>Gender</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let student of visibleStudents">
+                  <td><code>{{ student.id || student.student_id }}</code></td>
+                  <td>{{ student.full_name }}</td>
+                  <td>{{ student.gender || '—' }}</td>
+                  <td><span class="status-pill">{{ student.status }}</span></td>
+                  <td>
+                    <button
+                      type="button"
+                      class="btn-view-eye"
+                      (click)="viewStudentDetails(student)"
+                      [attr.aria-label]="'View details for ' + student.full_name"
+                      title="View Student Details"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Pagination Controls -->
+            <div class="pagination-bar" *ngIf="totalFilteredStudents > pageSize">
+              <div class="pagination-info">
+                Showing <strong>{{ paginationStart }}</strong>–<strong>{{ paginationEnd }}</strong>
+                of <strong>{{ totalFilteredStudents }}</strong> students
+              </div>
+
+              <div class="pagination-controls">
+                <label class="page-size-label">
+                  Per page:
+                  <select
+                    class="page-size-select"
+                    [(ngModel)]="pageSize"
+                    name="studentPageSize"
+                    (ngModelChange)="onPageSizeChange($event)"
+                  >
+                    <option [ngValue]="5">5</option>
+                    <option [ngValue]="10">10</option>
+                    <option [ngValue]="20">20</option>
+                  </select>
+                </label>
+
+                <button
+                  type="button"
+                  class="page-btn"
+                  (click)="goToPage(currentPage - 1)"
+                  [disabled]="currentPage <= 1"
+                >
+                  &larr; Prev
+                </button>
+
+                <button
+                  type="button"
+                  class="page-btn"
+                  *ngFor="let page of pageNumbers"
+                  [class.active]="page === currentPage"
+                  (click)="goToPage(page)"
+                >
+                  {{ page }}
+                </button>
+
+                <button
+                  type="button"
+                  class="page-btn"
+                  (click)="goToPage(currentPage + 1)"
+                  [disabled]="currentPage >= totalPages"
+                >
+                  Next &rarr;
+                </button>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- TAB 2: CLASS DISCUSSIONS -->
+    <section *ngIf="activeTab === 'discussions'" class="discussions-tab">
+      <!-- Composer Card -->
+      <div class="composer-card">
+        <div class="composer-bar" (click)="openNewPostComposer()">
+          <div class="composer-left">
+            <div class="composer-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-3.38 0-6.75 1.7-6.75 4.12V20.5h13.5v-2.13c0-2.42-3.37-4.12-6.75-4.12Z" />
+              </svg>
+            </div>
+            <span class="composer-prompt">Create a new post</span>
+          </div>
+
+          <button
+            type="button"
+            class="btn-new-post"
+            (click)="openNewPostComposer($event)"
+          >
+            NEW POST
+          </button>
+        </div>
+
+        <!-- Expandable Post Form -->
+        <form *ngIf="isNewPostOpen" class="new-post-form" (ngSubmit)="submitDiscussionPost()">
+          <input
+            type="text"
+            class="post-title-input"
+            [(ngModel)]="newPostTitle"
+            name="discussionTitle"
+            placeholder="Topic title (e.g. Revision notes & exam schedule)"
+            required
+          />
+          <textarea
+            rows="4"
+            class="post-body-textarea"
+            [(ngModel)]="newPostBody"
+            name="discussionBody"
+            placeholder="Write an announcement, question, or discussion prompt for {{ item.name }}..."
+            required
+          ></textarea>
+          <div class="new-post-actions">
+            <label class="pin-checkbox">
+              <input
+                type="checkbox"
+                [(ngModel)]="newPostPinned"
+                name="discussionPinned"
+              />
+              Pin post to top
+            </label>
+
+            <div class="action-btn-group">
+              <button type="submit" class="btn-publish-post">Publish Post</button>
+              <button type="button" class="btn-cancel-subject" (click)="cancelNewPost()">
+                Cancel
+              </button>
+            </div>
+          </div>
+          <p *ngIf="discussionError" class="inline-error">{{ discussionError }}</p>
+        </form>
+      </div>
+
+      <!-- Toolbar: Post Count + Sort / Filter / Notifications -->
+      <div class="discussion-toolbar">
+        <div class="discussion-count-wrap">
+          <span class="discussion-total">{{ displayedPosts.length }} posts</span>
+          <span *ngIf="filterPinnedOnly" class="active-filter-chip">
+            Pinned only
+            <button type="button" (click)="toggleFilterPinned()" aria-label="Clear filter">&times;</button>
+          </span>
+        </div>
+
+        <div class="discussion-actions">
+          <button
+            type="button"
+            class="toolbar-action-btn"
+            (click)="cycleSortOrder()"
+            title="Toggle sort order"
+          >
+            <span class="toolbar-icon">&#8645;</span>
+            <span>Sort: {{ sortOrder === 'newest' ? 'Newest' : 'Top Votes' }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="toolbar-action-btn"
+            [class.is-toggled]="filterPinnedOnly"
+            (click)="toggleFilterPinned()"
+            title="Filter pinned posts"
+          >
+            <span class="toolbar-icon">&#9776;</span>
+            <span>Filter</span>
+          </button>
+
+          <button
+            type="button"
+            class="toolbar-action-btn"
+            [class.is-toggled]="notificationsEnabled"
+            (click)="toggleNotifications()"
+            title="Toggle discussion notifications"
+          >
+            <span class="toolbar-icon">&#128276;</span>
+            <span>Notifications</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Forum Table Header & Thread Rows -->
+      <div class="forum-board">
+        <div class="forum-header-row">
+          <span class="col-topic">Topic</span>
+          <span class="col-replies">Replies</span>
+          <span class="col-activity">Activity</span>
+        </div>
+
+        <div *ngIf="displayedPosts.length === 0" class="forum-empty">
+          No discussion posts to display for this class yet.
+        </div>
+
+        <article
+          *ngFor="let post of displayedPosts"
+          class="forum-topic-row"
+        >
+          <div class="topic-avatar-col">
+            <div class="topic-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2.25c-3.38 0-6.75 1.7-6.75 4.12V20.5h13.5v-2.13c0-2.42-3.37-4.12-6.75-4.12Z" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="topic-main-col">
+            <div *ngIf="post.pinnedBy" class="pinned-badge">
+              <span>&#128204; Pinned By {{ post.pinnedBy }}</span>
+            </div>
+
+            <div class="topic-meta-line">
+              <strong class="topic-author">{{ post.author }}</strong>
+              <span *ngIf="post.roleBadge" class="role-pill">{{ post.roleBadge }}</span>
+              <span class="topic-date">{{ post.createdAtLabel }}</span>
+              <span class="topic-meta-divider">|</span>
+              <span class="topic-meta-icons" aria-hidden="true">
+                <span>&#128279;</span>
+                <span>&#128196;</span>
+                <span>&#128276;</span>
+              </span>
+            </div>
+
+            <div class="topic-body-layout">
+              <div class="vote-column">
+                <button
+                  type="button"
+                  class="vote-btn"
+                  [class.is-voted]="post.userVote === 1"
+                  (click)="votePost(post, 1)"
+                  aria-label="Upvote post"
+                >
+                  &#8593;
+                </button>
+                <span class="vote-score">{{ post.votes }}</span>
+                <button
+                  type="button"
+                  class="vote-btn"
+                  [class.is-voted]="post.userVote === -1"
+                  (click)="votePost(post, -1)"
+                  aria-label="Downvote post"
+                >
+                  &#8595;
+                </button>
+              </div>
+
+              <div class="topic-content">
+                <h3 class="topic-title">{{ post.title }}</h3>
+                <p
+                  class="topic-excerpt"
+                  *ngFor="let paragraph of post.paragraphs"
+                  [innerHTML]="paragraph"
+                ></p>
+
+                <!-- Replies Thread -->
+                <div class="replies-section" *ngIf="post.replies.length > 0 || activeReplyPostId === post.id">
+                  <div class="reply-item" *ngFor="let reply of post.replies">
+                    <div class="reply-meta">
+                      <strong>{{ reply.author }}</strong>
+                      <span *ngIf="reply.roleBadge" class="role-pill">{{ reply.roleBadge }}</span>
+                      <span>{{ reply.createdAtLabel }}</span>
+                    </div>
+                    <p class="reply-text">{{ reply.body }}</p>
+                  </div>
+
+                  <form
+                    *ngIf="activeReplyPostId === post.id"
+                    class="reply-form"
+                    (ngSubmit)="submitReply(post)"
+                  >
+                    <input
+                      type="text"
+                      class="reply-input"
+                      [(ngModel)]="replyDraft"
+                      name="replyText"
+                      placeholder="Write a reply..."
+                      required
+                    />
+                    <button type="submit" class="btn-save-subject">Reply</button>
+                    <button type="button" class="btn-cancel-subject" (click)="cancelReply()">
+                      Cancel
+                    </button>
+                  </form>
+                </div>
+
+                <div class="topic-footer-actions">
+                  <button
+                    type="button"
+                    class="reply-trigger-btn"
+                    (click)="openReplyBox(post)"
+                  >
+                    Reply
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="topic-replies-col">
+            <span *ngIf="post.replies.length > 0">{{ post.replies.length }}</span>
+          </div>
+
+          <div class="topic-activity-col">
+            {{ post.activityLabel }}
+          </div>
+        </article>
+      </div>
+    </section>
+  </ng-container>
+</section>

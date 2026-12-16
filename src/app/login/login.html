@@ -1,0 +1,117 @@
+<app-header></app-header>
+
+<section class="login-page">
+  <div class="login-card">
+    <!-- Left Column: Login Form -->
+    <div class="login-wrapper">
+      <span class="login-eyebrow">Sproutly Portal</span>
+      <h2 class="login-title">Login</h2>
+
+      <!-- Compact Role Tabs -->
+      <div class="role-tabs" role="tablist" aria-label="Select Role">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab === 'admin'"
+          [class.active]="activeTab === 'admin'"
+          (click)="selectTab('admin')"
+        >
+          Admin
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab === 'teacher'"
+          [class.active]="activeTab === 'teacher'"
+          (click)="selectTab('teacher')"
+        >
+          Teacher
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab === 'student'"
+          [class.active]="activeTab === 'student'"
+          (click)="selectTab('student')"
+        >
+          Student
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="activeTab === 'parent'"
+          [class.active]="activeTab === 'parent'"
+          (click)="selectTab('parent')"
+        >
+          Parent
+        </button>
+      </div>
+
+      <form id="login-form" #loginForm="ngForm" (ngSubmit)="onSubmit()">
+        <div class="input-boxes">
+          <!-- Identifier (Email or Student ID) -->
+          <div class="input-box">
+            <i class="fa-solid" [class.fa-id-card]="activeTab === 'student'" [class.fa-envelope]="activeTab !== 'student'"></i>
+            <input
+              type="text"
+              name="identifier"
+              [(ngModel)]="identifier"
+              required
+              [placeholder]="activeTab === 'student' ? 'Student ID' : 'teacher@gmail.com'"
+              autocomplete="username"
+            />
+          </div>
+
+          <!-- Password -->
+          <div class="input-box">
+            <i class="fa-solid fa-lock"></i>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              required
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+            <i
+              id="togglePassword"
+              class="fa-solid"
+              [class.fa-eye]="!showPassword"
+              [class.fa-eye-slash]="showPassword"
+              (click)="togglePasswordVisibility()"
+            ></i>
+          </div>
+        </div>
+
+        <div class="form-meta">
+          <a id="forgotpassword" routerLink="/forgot-password">Forgot password?</a>
+        </div>
+
+        <p class="error-msg" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+        <div class="button-row">
+          <button
+            type="submit"
+            class="login-btn"
+            [disabled]="loginForm.invalid || isLoading"
+          >
+            {{ isLoading ? 'Signing in...' : 'Submit' }}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Right Column: Illustration + Centered Title Overlay -->
+    <div class="login-visual">
+      <img
+        src="images/children.png"
+        alt="Students and educators using Sproutly School Management System"
+      />
+      <div class="visual-overlay">
+        <span class="overlay-badge">Smarter Schools, Brighter Futures</span>
+        <h1>SCHOOL MANAGEMENT SYSTEM</h1>
+        <p>Plan serve program</p>
+      </div>
+    </div>
+  </div>
+</section>

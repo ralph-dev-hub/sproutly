@@ -1,0 +1,269 @@
+<div class="notice-page">
+    <h1 class="page-heading">Notice Board</h1>
+  
+    <div class="notice-card">
+      <div class="notice-tabs-html-only">
+        <!-- Pure HTML/CSS Tab Radios -->
+        <input
+          type="radio"
+          id="notice-tab-create"
+          name="notice-tab-group"
+          class="tab-radio"
+          checked
+        />
+        <input
+          type="radio"
+          id="notice-tab-board"
+          name="notice-tab-group"
+          class="tab-radio"
+        />
+  
+        <!-- Top Tabs -->
+        <div class="top-tabs" role="tablist" aria-label="Notice sections">
+          <label for="notice-tab-create" role="tab" class="tab-label">Create Notice</label>
+          <label for="notice-tab-board" role="tab" class="tab-label">Notice Board</label>
+        </div>
+  
+        <!-- Status Banner -->
+        <div
+          class="status-banner"
+          *ngIf="statusMessage"
+          [class.success]="statusType === 'success'"
+          [class.error]="statusType === 'error'"
+        >
+          {{ statusMessage }}
+        </div>
+  
+        <div class="tab-panels">
+          <!-- =====================================
+               TAB 1: CREATE NOTICE
+               ===================================== -->
+          <section class="tab-content panel-create">
+            <div class="section-bar">
+              <div class="section-title">
+                <i class="fa-regular fa-newspaper"></i>
+                <h2>{{ editingId !== null ? 'Edit Notice' : 'Create Notice' }}</h2>
+              </div>
+            </div>
+  
+            <div class="divider"></div>
+  
+            <form class="create-form" (ngSubmit)="saveNotice()">
+              <div class="form-group">
+                <label for="noticeTitle">Notice Title</label>
+                <input
+                  id="noticeTitle"
+                  type="text"
+                  name="noticeTitle"
+                  [(ngModel)]="draft.title"
+                  placeholder="title of notice"
+                  class="text-input"
+                />
+              </div>
+  
+              <div class="form-group">
+                <label for="noticeBody">Notice Body</label>
+                <textarea
+                  id="noticeBody"
+                  name="noticeBody"
+                  rows="5"
+                  [(ngModel)]="draft.body"
+                  class="textarea-input"
+                ></textarea>
+              </div>
+  
+              <div class="form-group">
+                <label for="noticeFile">Any file</label>
+                <div class="file-picker-row">
+                  <label for="noticeFile" class="choose-file-btn">Choose File</label>
+                  <input
+                    id="noticeFile"
+                    type="file"
+                    class="file-input-hidden"
+                    (change)="onFileSelected($event)"
+                  />
+                  <span
+                    class="file-status-text"
+                    [class.has-file]="!!draft.fileName"
+                  >
+                    {{ draft.fileName || 'No file chosen' }}
+                  </span>
+                </div>
+              </div>
+  
+              <div class="form-group">
+                <span class="field-label">Importance</span>
+                <div class="importance-row" role="radiogroup" aria-label="Importance color">
+                  <input
+                    type="radio"
+                    id="imp-color-green"
+                    name="importanceColor"
+                    value="#4ade80"
+                    class="imp-radio"
+                    [(ngModel)]="draft.color"
+                    (change)="onImportanceColorChange('#4ade80')"
+                  />
+                  <label
+                    for="imp-color-green"
+                    class="imp-circle imp-green"
+                    title="Low / Green (#4ade80)"
+                    aria-label="Green importance"
+                  >
+                    <i class="fa-solid fa-check"></i>
+                  </label>
+              
+                  <input
+                    type="radio"
+                    id="imp-color-yellow"
+                    name="importanceColor"
+                    value="#facc15"
+                    class="imp-radio"
+                    [(ngModel)]="draft.color"
+                    (change)="onImportanceColorChange('#facc15')"
+                  />
+                  <label
+                    for="imp-color-yellow"
+                    class="imp-circle imp-yellow"
+                    title="Medium / Yellow (#facc15)"
+                    aria-label="Yellow importance"
+                  >
+                    <i class="fa-solid fa-check"></i>
+                  </label>
+              
+                  <input
+                    type="radio"
+                    id="imp-color-red"
+                    name="importanceColor"
+                    value="#ff4d5a"
+                    class="imp-radio"
+                    [(ngModel)]="draft.color"
+                    (change)="onImportanceColorChange('#ff4d5a')"
+                  />
+                  <label
+                    for="imp-color-red"
+                    class="imp-circle imp-red"
+                    title="High / Red (#ff4d5a)"
+                    aria-label="Red importance"
+                  >
+                    <i class="fa-solid fa-check"></i>
+                  </label>
+                </div>
+              </div>
+  
+              <div class="form-actions">
+                <button type="submit" class="btn-publish">
+                  {{ editingId !== null ? 'Update Notice' : 'Publish Notice' }}
+                </button>
+              </div>
+            </form>
+          </section>
+  
+          <!-- =====================================
+               TAB 2: NOTICE BOARD
+               ===================================== -->
+          <section class="tab-content panel-board">
+            <div class="section-bar">
+              <div class="section-title">
+                <i class="fa-regular fa-clipboard"></i>
+                <h2>Notice Board</h2>
+              </div>
+  
+              <label
+                for="notice-tab-create"
+                class="add-plus-btn"
+                title="Create new notice"
+                aria-label="Create new notice"
+              >
+                <i class="fa-solid fa-plus"></i>
+              </label>
+            </div>
+  
+            <div class="divider"></div>
+  
+            <!-- Optional Preview Banner When Eye Icon Is Clicked -->
+            <div class="preview-box" *ngIf="activeNotice">
+              <div class="preview-header">
+                <div>
+                  <h3>{{ activeNotice.title }}</h3>
+                  <span class="notice-date">{{ activeNotice.date }}</span>
+                </div>
+                <button type="button" class="close-preview-btn" (click)="closePreview()">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+              <p class="preview-body">{{ activeNotice.body }}</p>
+            </div>
+  
+            <!-- Notice Grid Cards -->
+            <div class="notices-grid" *ngIf="notices.length > 0; else emptyNotices">
+              <article class="notice-item-card" *ngFor="let notice of notices">
+                <div class="notice-card-top">
+                  <div>
+                    <h3 class="notice-title">{{ notice.title }}</h3>
+                    <span class="notice-date">{{ notice.date }}</span>
+                  </div>
+                  <span
+                    class="dot-badge"
+                    [class.dot-low]="notice.importance === 'low'"
+                    [class.dot-medium]="notice.importance === 'medium'"
+                    [class.dot-high]="notice.importance === 'high'"
+                  ></span>
+                </div>
+  
+                <p class="notice-excerpt">{{ notice.body }}</p>
+  
+                <div class="notice-card-footer">
+                  <div class="attachment-info">
+                    <button
+                      type="button"
+                      class="icon-action view-btn"
+                      (click)="viewNotice(notice)"
+                      title="View notice"
+                      aria-label="View notice"
+                    >
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-action download-btn"
+                      (click)="downloadNotice(notice)"
+                      title="Download notice"
+                      aria-label="Download notice"
+                    >
+                      <i class="fa-solid fa-download"></i>
+                    </button>
+                    <span class="file-meta">{{ notice.fileSizeLabel || '12KB (txt)' }}</span>
+                  </div>
+  
+                  <div class="crud-actions">
+                    <label
+                      for="notice-tab-create"
+                      class="icon-action edit-btn"
+                      (click)="startEdit(notice)"
+                      title="Edit notice"
+                      aria-label="Edit notice"
+                    >
+                      <i class="fa-regular fa-pen-to-square"></i>
+                    </label>
+                    <button
+                      type="button"
+                      class="icon-action delete-btn"
+                      (click)="deleteNotice(notice.id)"
+                      title="Delete notice"
+                      aria-label="Delete notice"
+                    >
+                      <i class="fa-regular fa-trash-can"></i>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+  
+            <ng-template #emptyNotices>
+              <p class="empty-state">No notices published yet.</p>
+            </ng-template>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>

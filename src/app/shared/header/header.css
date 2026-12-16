@@ -1,0 +1,253 @@
+/* Theme variables (Light mode default) */
+:root {
+    --bg-header: #ffffff;
+    --bg-surface: #f4f6f8;
+    --text-primary: #182026;
+    --text-muted: #52606d;
+    --accent: #2e7d32;
+    --accent-hover: #256628;
+    --accent-contrast: #ffffff;
+    --border-subtle: rgba(24, 32, 38, 0.12);
+    --shadow-header: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --overlay-bg: rgba(15, 23, 42, 0.45);
+  }
+  
+  /* Dark theme when `.dark-theme` is on <html> or <body> or <header> */
+  .dark-theme {
+    --bg-header: #12181d;
+    --bg-surface: #1c252c;
+    --text-primary: #f0f4f8;
+    --text-muted: #9fb3c8;
+    --accent: #4caf50;
+    --accent-hover: #66bb6a;
+    --accent-contrast: #0d130e;
+    --border-subtle: rgba(240, 244, 248, 0.14);
+    --shadow-header: 0 2px 12px rgba(0, 0, 0, 0.35);
+    --overlay-bg: rgba(0, 0, 0, 0.65);
+  }
+  
+  /* Header & layout */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--bg-header);
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-header);
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+  
+  header .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  
+  /* Logo */
+  header .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  
+  header .logo a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text-primary);
+  }
+  
+  header .logo img {
+    width: 38px;
+    height: 38px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  
+  header .logo h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+  }
+  
+  /* Nav container (links + theme toggle) */
+  header .nav-container {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  
+  header .links ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+  
+  header .links a {
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: color 0.2s ease;
+  }
+  
+  header .links a:hover {
+    color: var(--accent);
+  }
+  
+  /* Login CTA button */
+  header .links a.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+  }
+  
+  header .links a.btn:hover {
+    background-color: var(--accent-hover);
+    color: var(--accent-contrast);
+  }
+  
+  /* Theme toggle button */
+  header .bottom-area .container {
+    padding: 0;
+    gap: 0;
+  }
+  
+  header .toggle-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  }
+  
+  header .toggle-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  
+  /* Light mode shows moon icon (click to switch to dark); dark mode shows sun icon */
+  header .toggle-btn .fa-sun {
+    display: none;
+  }
+  
+  header .toggle-btn .fa-moon {
+    display: inline-block;
+  }
+  
+  .dark-theme header .toggle-btn .fa-sun {
+    display: inline-block;
+    color: #fbc02d;
+  }
+  
+  .dark-theme header .toggle-btn .fa-moon {
+    display: none;
+  }
+  
+  /* Mobile menu controls (hidden on desktop) */
+  header .overlay {
+    display: none;
+  }
+  
+  header .hamburger-menu {
+    display: none;
+    cursor: pointer;
+    padding: 0.25rem;
+  }
+  
+  header .hamburger-menu .bar,
+  header .hamburger-menu .bar::before,
+  header .hamburger-menu .bar::after {
+    content: "";
+    display: block;
+    width: 24px;
+    height: 2.5px;
+    border-radius: 2px;
+    background-color: var(--text-primary);
+    transition: transform 0.25s ease, background-color 0.25s ease;
+  }
+  
+  header .hamburger-menu .bar {
+    position: relative;
+  }
+  
+  header .hamburger-menu .bar::before {
+    position: absolute;
+    top: -7px;
+  }
+  
+  header .hamburger-menu .bar::after {
+    position: absolute;
+    top: 7px;
+  }
+  
+  /* Responsive drawer for smaller screens */
+  @media (max-width: 768px) {
+    header .hamburger-menu {
+      display: block;
+      z-index: 110;
+    }
+  
+    header .nav-container {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: min(280px, 80vw);
+      height: 100vh;
+      background-color: var(--bg-header);
+      border-left: 1px solid var(--border-subtle);
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      z-index: 105;
+      transition: right 0.3s ease, background-color 0.25s ease;
+    }
+  
+    header.menu-open .nav-container {
+      right: 0;
+    }
+  
+    header .links ul {
+      flex-direction: column;
+      gap: 1.5rem;
+      text-align: center;
+    }
+  
+    header .overlay {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background-color: var(--overlay-bg);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 102;
+      transition: opacity 0.25s ease;
+    }
+  
+    header.menu-open .overlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }

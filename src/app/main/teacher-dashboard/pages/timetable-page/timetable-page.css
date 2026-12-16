@@ -1,0 +1,497 @@
+:host {
+    --card-bg: #ffffff;
+    --field-bg: #e9ecf0;
+    --nav-bg: #e5e7eb;
+    --active-day-bg: #60a5fa;
+    --gold-accent: #facc15;
+    --text-primary: #27303f;
+    --text-secondary: #5a6475;
+    --border-light: #e5e7eb;
+    --accent-blue: #1976d2;
+    --accent-green: #16a34a;
+    --danger-red: #dc2626;
+    display: block;
+  }
+  
+  :host-context(.dark-theme) {
+    --card-bg: #17202a;
+    --field-bg: #23303e;
+    --nav-bg: #253241;
+    --active-day-bg: #3b82f6;
+    --gold-accent: #eab308;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --border-light: #2b394a;
+    --accent-blue: #3b82f6;
+    --accent-green: #4ade80;
+    --danger-red: #f87171;
+  }
+  
+  .timetable-page {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  .page-heading {
+    margin: 0 0 18px;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  
+  .timetable-card {
+    background-color: var(--card-bg);
+    border-radius: 18px;
+    padding: 20px 24px 28px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    border: 1px solid var(--border-light);
+  }
+  
+  /* ==========================================
+     SECTION BAR & DIVIDERS
+     ========================================== */
+  
+  .section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 2px 12px;
+  }
+  
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .section-title i {
+    font-size: 1.15rem;
+    color: var(--text-primary);
+  }
+  
+  .section-title h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  
+  .add-period-btn {
+    border: none;
+    background: transparent;
+    color: var(--accent-blue);
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 6px 8px;
+    border-radius: 6px;
+  }
+  
+  .add-period-btn:hover {
+    background-color: var(--field-bg);
+  }
+  
+  .divider {
+    height: 1px;
+    background-color: var(--border-light);
+    width: 100%;
+  }
+  
+  .section-gap {
+    margin-top: 22px;
+  }
+  
+  .status-banner {
+    margin-top: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+  }
+  
+  .status-banner.success {
+    background-color: rgba(22, 163, 74, 0.12);
+    color: var(--accent-green);
+  }
+  
+  .status-banner.error {
+    background-color: rgba(220, 38, 38, 0.12);
+    color: var(--danger-red);
+  }
+  
+  /* ==========================================
+     FILTER FORM
+     ========================================== */
+  
+  .filter-form {
+    padding: 20px 16px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .filter-row {
+    display: grid;
+    grid-template-columns: 80px minmax(220px, 320px);
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .filter-row label {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  
+  .filter-select {
+    height: 38px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--field-bg);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+  }
+  
+  .filter-submit-row {
+    padding-top: 4px;
+  }
+  
+  .btn-find {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--accent-blue);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(25, 118, 210, 0.25);
+  }
+  
+  .btn-find:hover {
+    filter: brightness(1.06);
+  }
+  
+  /* ==========================================
+     ADD PERIOD FORM
+     ========================================== */
+  
+  .add-period-form {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background-color: var(--field-bg);
+  }
+  
+  .period-inputs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  
+  .field-wide {
+    grid-column: span 2;
+  }
+  
+  .field label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  
+  .field input {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    background-color: var(--card-bg);
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    font-family: inherit;
+  }
+  
+  .period-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  
+  .btn-cancel,
+  .btn-save-period {
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  .btn-cancel {
+    background-color: var(--nav-bg);
+    color: var(--text-primary);
+  }
+  
+  .btn-save-period {
+    background-color: var(--accent-green);
+    color: #ffffff;
+  }
+  
+  /* ==========================================
+     CLASS HEADING & DAY SWITCHER
+     ========================================== */
+  
+  .class-heading {
+    margin: 24px 0 18px;
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  
+  .day-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #d1d5db;
+  }
+  
+  :host-context(.dark-theme) .day-switcher {
+    border-color: var(--border-light);
+  }
+  
+  .day-nav-btn {
+    height: 44px;
+    border: none;
+    background-color: var(--nav-bg);
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  
+  .day-nav-btn:hover {
+    filter: brightness(0.96);
+    color: var(--text-primary);
+  }
+  
+  .day-active-pill {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--active-day-bg);
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  
+  /* ==========================================
+     TIMETABLE GRID
+     ========================================== */
+  
+  .table-wrap {
+    margin-top: 6px;
+    overflow-x: auto;
+  }
+  
+  .timetable-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  
+  .timetable-grid thead th {
+    padding: 16px 14px;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--gold-accent);
+  }
+  
+  .timetable-grid tbody td {
+    padding: 13px 14px;
+    text-align: center;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-light);
+  }
+  
+  .subject-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-weight: 500;
+  }
+  
+  .delete-period-btn {
+    border: none;
+    background: transparent;
+    color: var(--danger-red);
+    cursor: pointer;
+    font-size: 0.85rem;
+    opacity: 0.75;
+  }
+  
+  .delete-period-btn:hover {
+    opacity: 1;
+  }
+  
+  .empty-row {
+    color: var(--text-secondary) !important;
+    padding: 20px 14px !important;
+  }
+  
+  @media (max-width: 720px) {
+    .period-inputs {
+      grid-template-columns: 1fr;
+    }
+  
+    .field-wide {
+      grid-column: span 1;
+    }
+  }
+  
+  @media (max-width: 600px) {
+    .filter-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+  
+    .filter-select {
+      width: 100%;
+    }
+  }
+
+  .day-radio {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  
+  .day-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #d1d5db;
+  }
+  
+  :host-context(.dark-theme) .day-switcher {
+    border-color: var(--border-light);
+  }
+  
+  .nav-slot,
+  .day-active-pill {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .nav-slot {
+    background-color: var(--nav-bg);
+  }
+  
+  .day-nav-label {
+    display: none;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+  }
+  
+  .day-nav-label:hover {
+    filter: brightness(0.96);
+    color: var(--text-primary);
+  }
+  
+  .day-active-pill {
+    background-color: var(--active-day-bg);
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  
+  .day-label-text,
+  .day-panel {
+    display: none;
+  }
+  
+  /* MONDAY active */
+  #tt-day-mon:checked ~ .day-switcher .prev-mon,
+  #tt-day-mon:checked ~ .day-switcher .next-mon,
+  #tt-day-mon:checked ~ .day-switcher .lbl-mon,
+  #tt-day-mon:checked ~ .day-panels .panel-mon {
+    display: flex;
+  }
+  #tt-day-mon:checked ~ .day-panels .panel-mon {
+    display: block;
+  }
+  
+  /* TUESDAY active */
+  #tt-day-tue:checked ~ .day-switcher .prev-tue,
+  #tt-day-tue:checked ~ .day-switcher .next-tue,
+  #tt-day-tue:checked ~ .day-switcher .lbl-tue,
+  #tt-day-tue:checked ~ .day-panels .panel-tue {
+    display: flex;
+  }
+  #tt-day-tue:checked ~ .day-panels .panel-tue {
+    display: block;
+  }
+  
+  /* WEDNESDAY active */
+  #tt-day-wed:checked ~ .day-switcher .prev-wed,
+  #tt-day-wed:checked ~ .day-switcher .next-wed,
+  #tt-day-wed:checked ~ .day-switcher .lbl-wed,
+  #tt-day-wed:checked ~ .day-panels .panel-wed {
+    display: flex;
+  }
+  #tt-day-wed:checked ~ .day-panels .panel-wed {
+    display: block;
+  }
+  
+  /* THURSDAY active */
+  #tt-day-thu:checked ~ .day-switcher .prev-thu,
+  #tt-day-thu:checked ~ .day-switcher .next-thu,
+  #tt-day-thu:checked ~ .day-switcher .lbl-thu,
+  #tt-day-thu:checked ~ .day-panels .panel-thu {
+    display: flex;
+  }
+  #tt-day-thu:checked ~ .day-panels .panel-thu {
+    display: block;
+  }
+  
+  /* FRIDAY active */
+  #tt-day-fri:checked ~ .day-switcher .prev-fri,
+  #tt-day-fri:checked ~ .day-switcher .next-fri,
+  #tt-day-fri:checked ~ .day-switcher .lbl-fri,
+  #tt-day-fri:checked ~ .day-panels .panel-fri {
+    display: flex;
+  }
+  #tt-day-fri:checked ~ .day-panels .panel-fri {
+    display: block;
+  }

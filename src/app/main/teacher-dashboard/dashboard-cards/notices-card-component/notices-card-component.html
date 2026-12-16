@@ -1,0 +1,40 @@
+<div class="panel notices-panel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <i class="fa-regular fa-newspaper"></i>
+      <h2>Latest Notices</h2>
+    </div>
+    <div class="panel-actions">
+      <button type="button" class="mini-btn" aria-label="Filter notices">
+        <i class="fa-solid fa-bars-staggered"></i>
+      </button>
+      <button type="button" class="mini-btn" aria-label="Add notice">
+        <i class="fa-solid fa-plus"></i>
+      </button>
+    </div>
+  </div>
+
+  <p *ngIf="isLoading" class="status-text">Loading notices...</p>
+  <p *ngIf="!isLoading && errorMessage" class="error-text">{{ errorMessage }}</p>
+
+  <div class="notices-table" *ngIf="!isLoading && !errorMessage">
+    <div class="notices-head">
+      <span>Title</span>
+      <span>Date</span>
+      <span>Sender</span>
+    </div>
+
+    <div class="notice-row" *ngFor="let notice of notices">
+      <div class="notice-title-cell">
+        <span class="status-dot" [class]="notice.color"></span>
+        <span>{{ notice.title }}</span>
+      </div>
+      <span class="notice-date">{{ notice.date }}</span>
+      <span class="notice-sender">{{ notice.sender }}</span>
+    </div>
+
+    <div class="notice-row" *ngIf="notices.length === 0">
+      <span>No notices found.</span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,204 @@
+<div class="notes-page">
+    <h1 class="page-heading">Notes</h1>
+  
+    <div class="notes-card">
+      <!-- Top Section Header -->
+      <div class="section-bar">
+        <div class="section-title">
+          <i class="fa-regular fa-newspaper"></i>
+          <h2>Notes</h2>
+        </div>
+  
+        <button
+          type="button"
+          class="btn-upload-pill"
+          (click)="toggleUploadPanel()"
+        >
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Upload Notes</span>
+        </button>
+      </div>
+  
+      <div class="divider"></div>
+  
+      <!-- Status Banner -->
+      <div
+        class="status-banner"
+        *ngIf="statusMessage"
+        [class.success]="statusType === 'success'"
+        [class.error]="statusType === 'error'"
+      >
+        {{ statusMessage }}
+      </div>
+  
+      <!-- Upload Notes Form -->
+      <form class="upload-form" *ngIf="showUploadPanel" (ngSubmit)="uploadNote()">
+        <div class="upload-grid">
+          <div class="field">
+            <label for="noteClass">Class</label>
+            <select
+              id="noteClass"
+              name="noteClass"
+              [(ngModel)]="uploadDraft.className"
+              class="field-select"
+            >
+              <option *ngFor="let cls of classes" [value]="cls">{{ cls }}</option>
+            </select>
+          </div>
+  
+          <div class="field">
+            <label for="noteSubject">Subject</label>
+            <input
+              id="noteSubject"
+              type="text"
+              name="noteSubject"
+              [(ngModel)]="uploadDraft.subject"
+              placeholder="e.g. Physics"
+              class="field-input"
+              required
+            />
+          </div>
+  
+          <div class="field field-full">
+            <label for="noteTitle">Topic / Note Title</label>
+            <input
+              id="noteTitle"
+              type="text"
+              name="noteTitle"
+              [(ngModel)]="uploadDraft.title"
+              placeholder="e.g. Kinematics & Motion"
+              class="field-input"
+            />
+          </div>
+  
+          <div class="field field-full">
+            <label for="noteFileInput">Notes File</label>
+            <div class="file-row">
+              <label for="noteFileInput" class="choose-file-btn">Choose File</label>
+              <input
+                id="noteFileInput"
+                type="file"
+                class="hidden-file-input"
+                (change)="onFileChange($event)"
+              />
+              <span class="file-name-label">
+                {{ uploadDraft.fileName || 'No file chosen' }}
+              </span>
+            </div>
+          </div>
+        </div>
+  
+        <div class="upload-actions">
+          <button type="button" class="btn-cancel" (click)="toggleUploadPanel()">Cancel</button>
+          <button type="submit" class="btn-submit-upload">Save Notes</button>
+        </div>
+      </form>
+  
+      <!-- Class Filter Form -->
+      <form class="filter-form" (ngSubmit)="findNotes()">
+        <div class="filter-row">
+          <label for="notesClassSelect">Class</label>
+          <select
+            id="notesClassSelect"
+            name="selectedClass"
+            [(ngModel)]="selectedClass"
+            class="filter-select"
+          >
+            <option *ngFor="let cls of classes" [value]="cls">{{ cls }}</option>
+          </select>
+        </div>
+  
+        <div class="filter-submit-row">
+          <button type="submit" class="btn-find">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>Find</span>
+          </button>
+        </div>
+      </form>
+  
+      <div class="divider section-gap"></div>
+  
+      <!-- Preview Banner -->
+      <div class="preview-box" *ngIf="activeNote">
+        <div class="preview-top">
+          <div>
+            <strong>{{ activeNote.title }}</strong>
+            <span class="preview-sub">
+              — {{ activeNote.subject }} ({{ activeNote.className }})
+            </span>
+          </div>
+          <button type="button" class="close-btn" (click)="closePreview()" aria-label="Close preview">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <p class="preview-meta">
+          File: {{ activeNote.fileName }} ({{ activeNote.fileMeta }}) • Uploaded {{ activeNote.uploadedAt }}
+        </p>
+      </div>
+  
+      <!-- Notes Table When Available -->
+      <div class="table-wrap" *ngIf="filteredNotes.length > 0; else noNotesData">
+        <table class="notes-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Subject</th>
+              <th>Title</th>
+              <th>File</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let note of filteredNotes; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>{{ note.subject }}</td>
+              <td class="title-cell">{{ note.title }}</td>
+              <td>
+                <span class="file-chip">{{ note.fileName }}</span>
+                <span class="file-size">{{ note.fileMeta }}</span>
+              </td>
+              <td class="actions-cell">
+                <button
+                  type="button"
+                  class="icon-btn view"
+                  (click)="viewNote(note)"
+                  title="View note"
+                  aria-label="View note"
+                >
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn download"
+                  (click)="downloadNote(note)"
+                  title="Download note"
+                  aria-label="Download note"
+                >
+                  <i class="fa-solid fa-download"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn delete"
+                  (click)="deleteNote(note.id)"
+                  title="Delete note"
+                  aria-label="Delete note"
+                >
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+  
+      <!-- Empty State Matching Screenshot -->
+      <ng-template #noNotesData>
+        <div class="no-data-state">
+          <div class="no-data-icon-box" aria-hidden="true">
+            <i class="fa-solid fa-database"></i>
+          </div>
+          <p class="no-data-label">No Data</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>

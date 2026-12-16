@@ -1,0 +1,30 @@
+<div class="subject-panel" *ngIf="subject as sub">
+    <div class="subject-panel-header">
+      <div>
+        <span class="subject-badge">Selected Subject</span>
+        <h3 class="subject-panel-title">{{ sub.subject_name }}</h3>
+        <p class="subject-panel-meta">
+          Subject ID: {{ sub.subject_id }}
+          <span *ngIf="sub.class_id"> · Class ID: {{ sub.class_id }}</span>
+        </p>
+      </div>
+      <button type="button" class="clear-subject-btn" (click)="clearSelection()">
+        Close
+      </button>
+    </div>
+
+    <div class="subject-panel-body">
+      <div class="info-tile">
+        <span class="tile-label">Student</span>
+        <span class="tile-value">{{ student?.name || '—' }}</span>
+      </div>
+      <div class="info-tile">
+        <span class="tile-label">Record #</span>
+        <span class="tile-value">{{ sub.s_no ?? '—' }}</span>
+      </div>
+    </div>
+
+    <p class="subject-panel-note">
+      Viewing dynamic module data for <strong>{{ sub.subject_name }}</strong>.
+    </p>
+  </div>

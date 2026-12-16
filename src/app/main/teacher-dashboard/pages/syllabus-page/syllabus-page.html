@@ -1,0 +1,182 @@
+<div class="syllabus-page">
+  <h1 class="page-heading">Syllabus</h1>
+
+  <div class="syllabus-card">
+    <!-- Top Section Header -->
+    <div class="section-bar">
+      <div class="section-title">
+        <i class="fa-regular fa-newspaper"></i>
+        <h2>Syllabus</h2>
+      </div>
+
+      <button
+        type="button"
+        class="btn-upload-pill"
+        (click)="toggleUploadPanel()"
+      >
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span>Upload Syllabus</span>
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Status Banner -->
+    <div
+      class="status-banner"
+      *ngIf="statusMessage"
+      [class.success]="statusType === 'success'"
+      [class.error]="statusType === 'error'"
+    >
+      {{ statusMessage }}
+    </div>
+
+    <!-- Upload Syllabus Drawer / Form -->
+    <form class="upload-form" *ngIf="showUploadPanel" (ngSubmit)="uploadSyllabus()">
+      <div class="upload-grid">
+        <div class="field">
+          <label for="uploadClass">Class</label>
+          <select
+            id="uploadClass"
+            name="uploadClass"
+            [(ngModel)]="uploadDraft.className"
+            class="field-select"
+          >
+            <option *ngFor="let cls of classes" [value]="cls">{{ cls }}</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="uploadSubject">Subject</label>
+          <input
+            id="uploadSubject"
+            type="text"
+            name="uploadSubject"
+            [(ngModel)]="uploadDraft.subject"
+            placeholder="e.g. Pure Mathematics"
+            class="field-input"
+            required
+          />
+        </div>
+
+        <div class="field field-full">
+          <label for="syllabusFile">Syllabus File</label>
+          <div class="file-row">
+            <label for="syllabusFile" class="choose-file-btn">Choose File</label>
+            <input
+              id="syllabusFile"
+              type="file"
+              class="hidden-file-input"
+              (change)="onFileChange($event)"
+            />
+            <span class="file-name-label">
+              {{ uploadDraft.fileName || 'No file chosen' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="upload-actions">
+        <button type="button" class="btn-cancel" (click)="toggleUploadPanel()">Cancel</button>
+        <button type="submit" class="btn-submit-upload">Save Syllabus</button>
+      </div>
+    </form>
+
+    <!-- Class Filter Form -->
+    <form class="filter-form" (ngSubmit)="findSyllabus()">
+      <div class="filter-row">
+        <label for="syllabusClassSelect">Class</label>
+        <select
+          id="syllabusClassSelect"
+          name="selectedClass"
+          [(ngModel)]="selectedClass"
+          class="filter-select"
+        >
+          <option *ngFor="let cls of classes" [value]="cls">{{ cls }}</option>
+        </select>
+      </div>
+
+      <div class="filter-submit-row">
+        <button type="submit" class="btn-find">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Find</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="divider section-gap"></div>
+
+    <!-- Preview Banner -->
+    <div class="preview-box" *ngIf="activeDoc">
+      <div class="preview-top">
+        <div>
+          <strong>{{ activeDoc.subject }}</strong>
+          <span class="preview-sub"> — {{ activeDoc.className }} ({{ activeDoc.fileName }})</span>
+        </div>
+        <button type="button" class="close-btn" (click)="closePreview()" aria-label="Close preview">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="preview-meta">
+        File info: {{ activeDoc.fileMeta }} • Uploaded {{ activeDoc.uploadedAt }}
+      </p>
+    </div>
+
+    <!-- Syllabus Table -->
+    <div class="table-wrap">
+      <table class="syllabus-table">
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th class="col-subject">Subject</th>
+            <th class="col-syllabus">Syllabus</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of filteredSyllabi; let i = index">
+            <td class="col-num">{{ i + 1 }}</td>
+            <td class="col-subject">{{ doc.subject }}</td>
+            <td class="col-syllabus">
+              <div class="syllabus-actions">
+                <span class="doc-name">{{ doc.fileName }}</span>
+                <span class="doc-meta">{{ doc.fileMeta }}</span>
+                <button
+                  type="button"
+                  class="icon-btn view"
+                  (click)="viewSyllabus(doc)"
+                  title="Preview syllabus"
+                  aria-label="Preview syllabus"
+                >
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn download"
+                  (click)="downloadSyllabus(doc)"
+                  title="Download syllabus"
+                  aria-label="Download syllabus"
+                >
+                  <i class="fa-solid fa-download"></i>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn delete"
+                  (click)="deleteSyllabus(doc.id)"
+                  title="Delete syllabus"
+                  aria-label="Delete syllabus"
+                >
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredSyllabi.length === 0">
+            <td colspan="3" class="empty-row">
+              No syllabus documents found for {{ activeClass }}.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

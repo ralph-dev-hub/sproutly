@@ -1,0 +1,518 @@
+<div class="settings-page">
+  <!-- Top Status Banner (hidden when a modal with its own banner is open) -->
+  <div
+    class="status-banner"
+    *ngIf="statusMessage && !showAddUserModal && !showPasswordModal"
+    [class.success]="statusType === 'success'"
+    [class.error]="statusType === 'error'"
+    role="status"
+  >
+    {{ statusMessage }}
+  </div>
+
+  <div class="settings-layout">
+    <!-- Left Column: Profile Image + Change Password + Add User -->
+    <div class="left-column">
+      <section class="panel-card profile-image-card" aria-label="Profile Image">
+        <div class="card-header-bar">
+          <h2>Profile Image</h2>
+        </div>
+
+        <div class="avatar-body">
+          <div class="avatar-preview-wrap" *ngIf="profile.avatarUrl">
+            <img [src]="profile.avatarUrl" alt="Profile pic" class="avatar-img" />
+          </div>
+
+          <p class="avatar-alt-label" *ngIf="!profile.avatarUrl">Profile pic</p>
+
+          <label for="avatarUploadInput" class="cloud-upload-btn" title="Upload profile picture">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </label>
+          <input
+            id="avatarUploadInput"
+            type="file"
+            accept=".jpg,.jpeg,image/jpeg,image/png"
+            class="hidden-file-input"
+            (change)="onAvatarSelected($event)"
+          />
+
+          <p class="avatar-hint">
+            For best results, use an image at least 128px by 128px in .jpg format
+          </p>
+        </div>
+      </section>
+
+      <button
+        type="button"
+        class="btn-change-password"
+        (click)="openPasswordModal()"
+      >
+        <i class="fa-solid fa-key"></i>
+        <span>Change Password</span>
+      </button>
+
+      <!-- Add *ngIf="currentRole === 'admin'" if only admins should create users -->
+      <button
+        type="button"
+        class="btn-change-password"
+        style="margin-top: 10px;"
+        (click)="openAddUserModal()"
+      >
+        <i class="fa-solid fa-user-plus"></i>
+        <span>Add User</span>
+      </button>
+    </div>
+
+    <!-- Right Column: Profile info -->
+    <section class="panel-card profile-info-card" aria-label="Profile info">
+      <div class="card-header-bar info-header-bar">
+        <h2>Profile info</h2>
+
+        <button
+          type="button"
+          class="edit-toggle-btn"
+          *ngIf="!isEditingProfile"
+          (click)="startEditProfile()"
+        >
+          <i class="fa-regular fa-pen-to-square"></i>
+          <span>Edit</span>
+        </button>
+      </div>
+
+      <!-- Read-Only Info Rows -->
+      <div class="info-list" *ngIf="!isEditingProfile">
+        <div class="info-row">
+          <span class="info-label-group">
+            <i class="fa-solid fa-id-badge"></i>
+            <span class="info-key">UID</span>
+            <span class="info-dash">–</span>
+          </span>
+          <span class="info-value">{{ profile.uid || '—' }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label-group">
+            <i class="fa-solid fa-user"></i>
+            <span class="info-key">Name</span>
+            <span class="info-dash">–</span>
+          </span>
+          <span class="info-value">{{ profile.name || '—' }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label-group">
+            <i class="fa-solid fa-calendar-days"></i>
+            <span class="info-key">BirthDay</span>
+            <span class="info-dash">–</span>
+          </span>
+          <span class="info-value">{{ profile.birthDay || '—' }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label-group">
+            <i class="fa-solid fa-envelope"></i>
+            <span class="info-key">Email</span>
+            <span class="info-dash">–</span>
+          </span>
+          <span class="info-value">{{ profile.email || '—' }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label-group">
+            <span class="c-badge">C</span>
+            <span class="info-key">Class / Subject</span>
+            <span class="info-dash">–</span>
+          </span>
+          <span class="info-value">{{ profile.className || '—' }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label-group">
+            <i class="fa-solid fa-book-open"></i>
+            <span class="info-key">Section</span>
+            <span class="info-dash">–</span>
+          </span>
+          <span class="info-value">{{ profile.section || '—' }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label-group">
+            <i class="fa-solid fa-phone"></i>
+            <span class="info-key">Phone</span>
+            <span class="info-dash">–</span>
+          </span>
+          <span class="info-value">{{ profile.phone || '—' }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label-group">
+            <i class="fa-solid fa-people-group"></i>
+            <span class="info-key">Gender</span>
+            <span class="info-dash">–</span>
+          </span>
+          <span class="info-value">{{ profile.gender || '—' }}</span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-label-group">
+            <i class="fa-solid fa-house"></i>
+            <span class="info-key">Address</span>
+            <span class="info-dash">–</span>
+          </span>
+          <span class="info-value">{{ profile.address || '—' }}</span>
+        </div>
+      </div>
+
+      <!-- Editable Profile Form -->
+      <form class="edit-profile-form" *ngIf="isEditingProfile" (ngSubmit)="saveProfileInfo()">
+        <div class="edit-grid">
+          <div class="edit-field">
+            <label for="profUid">UID</label>
+            <input id="profUid" type="text" name="uid" [(ngModel)]="editDraft.uid" readonly />
+          </div>
+
+          <div class="edit-field">
+            <label for="profName">Name</label>
+            <input id="profName" type="text" name="name" [(ngModel)]="editDraft.name" required />
+          </div>
+
+          <div class="edit-field">
+            <label for="profBirthday">BirthDay</label>
+            <input
+              id="profBirthday"
+              type="date"
+              name="birthDay"
+              [(ngModel)]="editDraft.birthDay"
+            />
+          </div>
+
+          <div class="edit-field">
+            <label for="profEmail">Email</label>
+            <input id="profEmail" type="email" name="email" [(ngModel)]="editDraft.email" required />
+          </div>
+
+          <div class="edit-field">
+            <label for="profClass">Class / Subject</label>
+            <input
+              id="profClass"
+              type="text"
+              name="className"
+              [(ngModel)]="editDraft.className"
+              placeholder="e.g. Form 5 / Mathematics"
+            />
+          </div>
+
+          <div class="edit-field">
+            <label for="profSection">Section</label>
+            <input
+              id="profSection"
+              type="text"
+              name="section"
+              [(ngModel)]="editDraft.section"
+              placeholder="e.g. Sciences"
+            />
+          </div>
+
+          <div class="edit-field">
+            <label for="profPhone">Phone</label>
+            <input id="profPhone" type="text" name="phone" [(ngModel)]="editDraft.phone" />
+          </div>
+
+          <div class="edit-field">
+            <label for="profGender">Gender</label>
+            <select id="profGender" name="gender" [(ngModel)]="editDraft.gender">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="edit-field edit-field-full">
+            <label for="profAddress">Address</label>
+            <input id="profAddress" type="text" name="address" [(ngModel)]="editDraft.address" />
+          </div>
+        </div>
+
+        <div class="edit-actions">
+          <button type="button" class="btn-secondary" (click)="cancelEditProfile()">Cancel</button>
+          <button type="submit" class="btn-primary-save">Save Changes</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal-backdrop" *ngIf="showPasswordModal" (click)="closePasswordModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Change Password</h3>
+        <button type="button" class="close-modal-btn" (click)="closePasswordModal()" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div
+        class="status-banner modal-feedback"
+        *ngIf="statusMessage"
+        [class.success]="statusType === 'success'"
+        [class.error]="statusType === 'error'"
+        role="alert"
+      >
+        <i
+          class="fa-solid"
+          [class.fa-circle-check]="statusType === 'success'"
+          [class.fa-circle-exclamation]="statusType === 'error'"
+        ></i>
+        <span>{{ statusMessage }}</span>
+      </div>
+
+      <form class="password-form" (ngSubmit)="updatePassword()">
+        <div class="edit-field">
+          <label for="currPass">Current Password</label>
+          <input
+            id="currPass"
+            type="password"
+            name="currentPassword"
+            [(ngModel)]="passwordForm.currentPassword"
+            required
+          />
+        </div>
+
+        <div class="edit-field">
+          <label for="newPass">New Password</label>
+          <input
+            id="newPass"
+            type="password"
+            name="newPassword"
+            [(ngModel)]="passwordForm.newPassword"
+            required
+          />
+        </div>
+
+        <div class="edit-field">
+          <label for="confPass">Confirm New Password</label>
+          <input
+            id="confPass"
+            type="password"
+            name="confirmPassword"
+            [(ngModel)]="passwordForm.confirmPassword"
+            required
+          />
+        </div>
+
+        <div class="edit-actions">
+          <button type="button" class="btn-secondary" (click)="closePasswordModal()">Cancel</button>
+          <button type="submit" class="btn-primary-save">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add New User & Profile Modal -->
+  <div class="modal-backdrop" *ngIf="showAddUserModal" (click)="closeAddUserModal()">
+    <div class="modal-card" style="max-width: 650px;" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Add New User &amp; Profile</h3>
+        <button type="button" class="close-modal-btn" (click)="closeAddUserModal()" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Save / Failure Feedback Div -->
+      <div
+        class="status-banner modal-feedback"
+        *ngIf="statusMessage"
+        [class.success]="statusType === 'success'"
+        [class.error]="statusType === 'error'"
+        role="alert"
+      >
+        <i
+          class="fa-solid"
+          [class.fa-circle-check]="statusType === 'success'"
+          [class.fa-circle-exclamation]="statusType === 'error'"
+        ></i>
+        <span>{{ statusMessage }}</span>
+      </div>
+
+      <form class="password-form" (ngSubmit)="submitNewUser()">
+        <div class="edit-grid">
+          <div class="edit-field">
+            <label for="newRole">Role *</label>
+            <select id="newRole" name="role" [(ngModel)]="newUserForm.role" required>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <div class="edit-field">
+            <label for="newUid">User ID (UID) *</label>
+            <input
+              id="newUid"
+              type="text"
+              name="id"
+              [(ngModel)]="newUserForm.id"
+              placeholder="e.g. STD-2026-01"
+              [attr.maxlength]="newUserForm.role === 'admin' ? 30 : 50"
+              required
+            />
+          </div>
+
+          <div class="edit-field">
+            <label for="newEmail">Email *</label>
+            <input
+              id="newEmail"
+              type="email"
+              name="email"
+              [(ngModel)]="newUserForm.email"
+              required
+            />
+          </div>
+
+          <div class="edit-field">
+            <label for="newPassword">Initial Password *</label>
+            <input
+              id="newPassword"
+              type="password"
+              name="password"
+              [(ngModel)]="newUserForm.password"
+              required
+            />
+          </div>
+
+          <div class="edit-field">
+            <label for="newFname">First Name *</label>
+            <input
+              id="newFname"
+              type="text"
+              name="fname"
+              [(ngModel)]="newUserForm.fname"
+              required
+            />
+          </div>
+
+          <div class="edit-field">
+            <label for="newLname">Last Name *</label>
+            <input
+              id="newLname"
+              type="text"
+              name="lname"
+              [(ngModel)]="newUserForm.lname"
+              required
+            />
+          </div>
+
+          <div class="edit-field">
+            <label for="newGender">Gender *</label>
+            <select id="newGender" name="gender" [(ngModel)]="newUserForm.gender" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="edit-field">
+            <label for="newTheme">Theme</label>
+            <select id="newTheme" name="theme" [(ngModel)]="newUserForm.theme">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+
+          <div class="edit-field" *ngIf="newUserForm.role === 'teacher' || newUserForm.role === 'admin'">
+            <label for="newPhone">Phone</label>
+            <input
+              id="newPhone"
+              type="text"
+              name="phone"
+              [(ngModel)]="newUserForm.phone"
+            />
+          </div>
+
+          <ng-container *ngIf="newUserForm.role === 'student'">
+            <div class="edit-field">
+              <label for="newClassId">Class *</label>
+              <select
+                id="newClassId"
+                name="class_id"
+                [(ngModel)]="newUserForm.class_id"
+                required
+              >
+                <option value="" disabled>
+                  {{ isLoadingClasses ? 'Loading classes...' : 'Select a class' }}
+                </option>
+                <option
+                  *ngFor="let cls of availableClasses"
+                  [value]="cls.class_id || cls.id"
+                >
+                  {{ cls.name || (cls.className + (cls.section ? ' (' + cls.section + ')' : '')) }}
+                </option>
+              </select>
+            </div>
+
+            <div class="edit-field">
+              <label for="newDob">Date of Birth</label>
+              <input
+                id="newDob"
+                type="date"
+                name="dob"
+                [(ngModel)]="newUserForm.dob"
+              />
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="newUserForm.role === 'teacher'">
+            <div class="edit-field">
+              <label for="newSubject">Subject *</label>
+              <input
+                id="newSubject"
+                type="text"
+                name="subject"
+                [(ngModel)]="newUserForm.subject"
+                placeholder="e.g. Mathematics"
+                required
+              />
+            </div>
+
+            <div class="edit-field">
+              <label for="newSsn">SSN / National ID</label>
+              <input
+                id="newSsn"
+                type="text"
+                name="ssn"
+                [(ngModel)]="newUserForm.ssn"
+              />
+            </div>
+
+            <div class="edit-field">
+              <label for="newDateEngaged">Date Engaged</label>
+              <input
+                id="newDateEngaged"
+                type="date"
+                name="dateengaged"
+                [(ngModel)]="newUserForm.dateengaged"
+              />
+            </div>
+          </ng-container>
+
+          <div class="edit-field edit-field-full">
+            <label for="newAddress">Address</label>
+            <input
+              id="newAddress"
+              type="text"
+              name="address"
+              [(ngModel)]="newUserForm.address"
+            />
+          </div>
+        </div>
+
+        <div class="edit-actions">
+          <button type="button" class="btn-secondary" (click)="closeAddUserModal()">Cancel</button>
+          <button type="submit" class="btn-primary-save" [disabled]="isSubmittingUser">
+            {{ isSubmittingUser ? 'Saving...' : 'Create User' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

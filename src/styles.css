@@ -1,1 +1,40 @@
 /* You can add global styles to this file, and also import other style files */
+:root {
+    --bg-page: #eceef2;
+    --bg-surface: #ffffff;
+    --bg-soft: #f3f5f8;
+    --bg-pill: #eef2f6;
+  
+    --text-main: #23272e;
+    --text-muted: #8a929e;
+  
+    --border-color: #e4e7ec;
+  
+    --accent-green: #229954;
+    --accent-blue: #2563eb;
+    --accent-gold: #eab308;
+  
+    --danger: #e11d48;
+  
+    --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.04);
+  }
+  
+  .dark-theme {
+    --bg-page: #0f161d;
+    --bg-surface: #17202a;
+    --bg-soft: #1f2b38;
+    --bg-pill: #23303e;
+  
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+  
+    --border-color: #293646;
+  
+    --accent-green: #4ade80;
+    --accent-blue: #60a5fa;
+    --accent-gold: #facc15;
+  
+    --danger: #fb7185;
+  
+    --shadow-card: 0 6px 22px rgba(0, 0, 0, 0.35);
+  }
