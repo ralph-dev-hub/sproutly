@@ -410,6 +410,10 @@ and practical value for schools.
 **Live Link:**
 https://www.isilolinkhub.co.zw/sproutly 
 
+| user role | username           | password |
+|---------  |---------------     |-------------------|
+ teacher      teacher1@gmail.com   123
+
 For technical discussions, feature requests or bug reports,
 please use the repository's GitHub Issues section.
 
