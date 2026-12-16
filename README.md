@@ -407,8 +407,8 @@ and practical value for schools.
 
 **Developer:** Ralph S. Makuyana
 
-**GitHub:**
-https://github.com/ralph-dev-hub/sproutly
+**Live Link:**
+https://www.isilolinkhub.co.zw/sproutly 
 
 For technical discussions, feature requests or bug reports,
 please use the repository's GitHub Issues section.
